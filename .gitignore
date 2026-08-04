@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+sharepulse.db
+.env
+flask_session/
+cookies.txt
+.DS_Store
