@@ -1,80 +1,86 @@
 /**
- * SharePulse AI - Interactive Charting Engine
- * Uses Chart.js with dynamic gradients, SMA overlays, and responsive tooltips.
+ * SharePulse - Price chart (Chart.js) rendered from real history data:
+ * close prices plus 50/200-day simple moving averages when the backend provides them.
  */
 
 const ChartEngine = {
   chartInstance: null,
 
-  /**
-   * Renders or updates the main stock price performance chart
-   */
-  renderChart(canvasId, chartData, stock) {
-    const ctx = document.getElementById(canvasId);
-    if (!ctx) return;
-
-    // Destroy existing instance to prevent canvas reuse errors
+  destroy() {
     if (this.chartInstance) {
       this.chartInstance.destroy();
+      this.chartInstance = null;
     }
+  },
 
-    const isPositive = stock.changePercent >= 0;
-    const isIndia = stock.region.includes("India");
-    const currency = isIndia ? "₹" : "$";
+  formatLabel(iso, range, tz) {
+    const d = new Date(iso);
+    if (isNaN(d)) return String(iso);
+    // Date-only labels (daily/weekly bars) are calendar dates: format in UTC so they never shift a day.
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(iso));
+    const opt = dateOnly ? { timeZone: "UTC" } : (tz ? { timeZone: tz } : {});
+    if (range === "1D") return d.toLocaleTimeString("en-GB", { ...opt, hour: "2-digit", minute: "2-digit" });
+    if (range === "1W") return d.toLocaleString("en-GB", { ...opt, weekday: "short", hour: "2-digit", minute: "2-digit" });
+    if (range === "5Y" || range === "1Y" || range === "6M") return d.toLocaleDateString("en-GB", { ...opt, day: "numeric", month: "short", year: "2-digit" });
+    return d.toLocaleDateString("en-GB", { ...opt, day: "numeric", month: "short" });
+  },
 
+  /**
+   * hist: {range, labels:[iso], close:[], sma50:[], sma200:[]}
+   * opts: {currency, tz}
+   * Returns {hasSma50, hasSma200} so the caller can toggle legend items.
+   */
+  renderChart(canvasId, hist, stock, opts = {}) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx || typeof Chart === "undefined") return null;
+    this.destroy();
+
+    const close = hist.close || [];
+    const sma50 = hist.sma50 || [];
+    const sma200 = hist.sma200 || [];
+    const hasSma50 = sma50.some(v => v != null);
+    const hasSma200 = sma200.some(v => v != null);
+
+    const valid = close.filter(v => v != null);
+    const isPositive = valid.length < 2 || valid[valid.length - 1] >= valid[0];
     const mainColor = isPositive ? "#10b981" : "#ef4444";
     const gradientBg = ctx.getContext("2d").createLinearGradient(0, 0, 0, 260);
     gradientBg.addColorStop(0, isPositive ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.35)");
     gradientBg.addColorStop(1, "rgba(11, 15, 25, 0.0)");
 
+    const fmtMoney = (v) => Fmt.money(v, opts.currency);
+    const labels = (hist.labels || []).map(l => this.formatLabel(l, hist.range, opts.tz));
+
+    const datasets = [{
+      label: `${stock.symbol} Close`,
+      data: close,
+      borderColor: mainColor,
+      borderWidth: 2.2,
+      backgroundColor: gradientBg,
+      fill: true,
+      tension: 0.15,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointHoverBackgroundColor: mainColor,
+      pointHoverBorderColor: "#fff",
+      pointHoverBorderWidth: 2,
+      spanGaps: true
+    }];
+    if (hasSma50) {
+      datasets.push({ label: "50-day SMA", data: sma50, borderColor: "#f59e0b", borderWidth: 1.5, borderDash: [4, 4], fill: false, tension: 0.15, pointRadius: 0 });
+    }
+    if (hasSma200) {
+      datasets.push({ label: "200-day SMA", data: sma200, borderColor: "#ec4899", borderWidth: 1.5, borderDash: [2, 2], fill: false, tension: 0.15, pointRadius: 0 });
+    }
+
     this.chartInstance = new Chart(ctx, {
       type: "line",
-      data: {
-        labels: chartData.labels,
-        datasets: [
-          {
-            label: `${stock.symbol} Price (${currency})`,
-            data: chartData.prices,
-            borderColor: mainColor,
-            borderWidth: 2.5,
-            backgroundColor: gradientBg,
-            fill: true,
-            tension: 0.25,
-            pointRadius: 0,
-            pointHoverRadius: 6,
-            pointHoverBackgroundColor: mainColor,
-            pointHoverBorderColor: "#fff",
-            pointHoverBorderWidth: 2
-          },
-          {
-            label: "50-SMA",
-            data: chartData.sma50List,
-            borderColor: "#f59e0b",
-            borderWidth: 1.5,
-            borderDash: [4, 4],
-            fill: false,
-            tension: 0.2,
-            pointRadius: 0
-          },
-          {
-            label: "200-SMA",
-            data: chartData.sma200List,
-            borderColor: "#ec4899",
-            borderWidth: 1.5,
-            borderDash: [2, 2],
-            fill: false,
-            tension: 0.2,
-            pointRadius: 0
-          }
-        ]
-      },
+      data: { labels, datasets },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        interaction: {
-          mode: "index",
-          intersect: false
-        },
+        animation: { duration: 300 },
+        interaction: { mode: "index", intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -84,32 +90,25 @@ const ChartEngine = {
             borderColor: "rgba(99, 102, 241, 0.4)",
             borderWidth: 1,
             padding: 10,
-            displayColors: true,
+            filter: (item) => item.parsed && item.parsed.y != null,
             callbacks: {
-              label: function (context) {
-                return `${context.dataset.label}: ${currency}${context.parsed.y.toLocaleString()}`;
-              }
+              label: (c) => `${c.dataset.label}: ${fmtMoney(c.parsed.y)}`
             }
           }
         },
         scales: {
           x: {
             grid: { color: "rgba(255, 255, 255, 0.04)" },
-            ticks: { color: "#6b7280", font: { size: 11 } }
+            ticks: { color: "#6b7280", font: { size: 11 }, maxTicksLimit: 8, maxRotation: 0, autoSkip: true }
           },
           y: {
             position: "right",
             grid: { color: "rgba(255, 255, 255, 0.04)" },
-            ticks: {
-              color: "#6b7280",
-              font: { size: 11 },
-              callback: function (value) {
-                return `${currency}${value.toLocaleString()}`;
-              }
-            }
+            ticks: { color: "#6b7280", font: { size: 11 }, callback: (v) => fmtMoney(v) }
           }
         }
       }
     });
+    return { hasSma50, hasSma200 };
   }
 };

@@ -29,10 +29,7 @@
   </script>
   
   <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  
-  <!-- Styles -->
-  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body class="dark-theme">
 
@@ -109,8 +106,8 @@
 
       <!-- Header Right: User Actions -->
       <div class="header-actions">
-        <div class="market-status-pill">
-          <span class="status-dot"></span> Market Open
+        <div class="market-status-pill unknown" id="marketStatusPill" title="">
+          <span class="status-dot"></span> <span id="marketStatusText">Market hours…</span>
         </div>
         <button class="btn btn-outline" id="logoutBtn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem;">
           Logout
@@ -183,7 +180,7 @@
             <div class="search-results-dropdown" id="searchResultsDropdown"></div>
           </div>
           <div class="quick-stats-pills">
-            <div class="pill"><span class="pill-label">Analyzed Stocks:</span> <strong id="totalAnalyzedCount">15+</strong></div>
+            <div class="pill"><span class="pill-label">Known Shares:</span> <strong id="totalAnalyzedCount">—</strong></div>
             <div class="pill"><span class="pill-label">Watchlists Count:</span> <strong id="totalWatchlistsPill" class="text-success">3 Lists</strong></div>
           </div>
         </section>
@@ -194,18 +191,15 @@
             <div class="company-logo" id="companyLogo">IN</div>
             <div class="company-details">
               <div class="company-title-row">
-                <h1 class="company-name" id="companyName">RELIANCE INDUSTRIES LTD</h1>
-                <span class="ticker-badge" id="companyTicker">RELIANCE.NS</span>
-                <span class="region-badge" id="companyRegion">🇮🇳 NSE India</span>
-                <span class="sector-badge" id="companySector">Oil & Gas / Retail</span>
+                <h1 class="company-name" id="companyName">—</h1>
+                <span class="ticker-badge" id="companyTicker">—</span>
+                <span class="region-badge" id="companyRegion"></span>
+                <span class="sector-badge" id="companySector"></span>
               </div>
               <div class="price-row">
-                <div class="current-price" id="currentPrice">₹3,045.50</div>
-                <div class="price-change positive" id="priceChange">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="18 15 12 9 6 15"/></svg>
-                  +₹42.30 (+1.41%)
-                </div>
-                <span class="time-stamp" id="lastUpdatedTime">Updated just now</span>
+                <div class="current-price" id="currentPrice">—</div>
+                <div class="price-change" id="priceChange"></div>
+                <span class="time-stamp" id="lastUpdatedTime">Loading live price…</span>
               </div>
             </div>
           </div>
@@ -213,13 +207,177 @@
           <div class="company-actions">
             <button class="btn btn-primary btn-glow" id="openAiAnalysisBtn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12L2.5 7.5"/><path d="M12 12v10"/></svg>
-              AI Share Prediction Report
+              Analysis Report
             </button>
             <button class="btn btn-outline" id="toggleWatchlistBtn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               <span id="watchlistBtnText">Add to Watchlist</span>
             </button>
           </div>
+        </section>
+
+        <!-- Performance & Outlook (real analysis data) -->
+        <section class="card perf-card" id="perfOutlookCard">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Performance &amp; Outlook
+            </h2>
+            <span class="perf-asof" id="perfAsOf"></span>
+          </div>
+          <div id="perfOutlookBody">
+            <div class="snapshot-empty">Loading performance…</div>
+          </div>
+
+          <div class="ai-explain" id="aiExplain">
+            <div class="ai-explain-controls">
+              <button type="button" class="btn btn-outline" id="aiExplainBtn">✨ Explain in plain English (AI)</button>
+              <label class="ai-plan-toggle" id="aiPlanToggle" style="display:none;">
+                <input type="checkbox" id="aiIncludePlan"> Include my trade plan
+              </label>
+            </div>
+            <div class="ai-explain-out" id="aiExplainOut" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- My Trade Plan: purchased / target sell / next target buy -->
+        <section class="card trade-plan-card" id="tradePlanCard">
+          <div class="card-header">
+            <h2 class="card-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              My Trade Plan
+            </h2>
+            <span class="tp-zone-pill" id="tpZonePill">No targets set</span>
+          </div>
+
+          <div class="tp-form-grid">
+            <div class="tp-field">
+              <label for="tpBuyPrice">Purchased Price <span class="tp-cur"></span></label>
+              <input type="number" step="any" min="0" id="tpBuyPrice" class="custom-input" placeholder="e.g. 2850">
+            </div>
+            <div class="tp-field">
+              <label for="tpQuantity">Quantity (optional)</label>
+              <input type="number" step="any" min="0" id="tpQuantity" class="custom-input" placeholder="e.g. 10">
+            </div>
+            <div class="tp-field">
+              <label for="tpSellPrice">Target Sell Price <span class="tp-cur"></span></label>
+              <input type="number" step="any" min="0" id="tpSellPrice" class="custom-input" placeholder="e.g. 3200">
+            </div>
+            <div class="tp-field">
+              <label for="tpNextBuyPrice">Next Target Buy Price <span class="tp-cur"></span></label>
+              <input type="number" step="any" min="0" id="tpNextBuyPrice" class="custom-input" placeholder="e.g. 2700">
+            </div>
+            <div class="tp-field">
+              <label for="tpStopLoss">Stop-loss <span class="tp-cur"></span></label>
+              <input type="number" step="any" min="0" id="tpStopLoss" class="custom-input" placeholder="e.g. 2600">
+            </div>
+            <div class="tp-field tp-notes">
+              <label for="tpNotes">Notes</label>
+              <input type="text" id="tpNotes" class="custom-input" maxlength="1000" placeholder="e.g. Add 5 more on dip after results">
+            </div>
+          </div>
+
+          <div class="tp-summary" id="tpSummary"></div>
+
+          <div class="tp-actions">
+            <button class="btn btn-outline" id="tpClearBtn">Clear Plan</button>
+            <button class="btn btn-primary" id="tpSaveBtn">Save Plan</button>
+          </div>
+
+          <!-- Advanced trader tools (collapsed by default) -->
+          <details class="tp-tools" id="tpTools">
+            <summary>
+              <span class="tp-tools-title">Trader tools</span>
+              <span class="tp-tools-sub">Position size · Average down · Charges &amp; tax · Alerts</span>
+            </summary>
+
+            <div class="tp-risk-warning" role="note">
+              ⚠️ <strong>SEBI study (Jul 2024):</strong> about 7 in 10 individual intraday traders in the cash segment lost money in FY2022-23.
+              <a href="https://www.business-standard.com/markets/news/7-in-10-intraday-traders-in-equity-cash-suffered-losses-in-fy23-sebi-study-124072400975_1.html" target="_blank" rel="noopener noreferrer">Source ↗</a>
+            </div>
+
+            <div class="tp-tool-tabs" role="tablist">
+              <button type="button" class="tp-tool-tab active" data-tool="size" role="tab">Position size</button>
+              <button type="button" class="tp-tool-tab" data-tool="avg" role="tab">Average down</button>
+              <button type="button" class="tp-tool-tab" data-tool="charges" role="tab">Charges &amp; tax</button>
+              <button type="button" class="tp-tool-tab" data-tool="alerts" role="tab">Alerts</button>
+            </div>
+
+            <div class="tp-tool-panel active" data-panel="size" role="tabpanel">
+              <p class="tp-tool-help">How many shares can you buy so that hitting your stop-loss loses no more than your chosen share of capital? Uses the next target buy price as entry (or the current price if none) and the stop-loss above.</p>
+              <div class="tp-tool-inputs">
+                <div class="tp-field">
+                  <label for="tpCapital">Trading capital <span class="tp-cur"></span></label>
+                  <input type="number" step="any" min="0" id="tpCapital" class="custom-input" placeholder="e.g. 500000">
+                </div>
+                <div class="tp-field">
+                  <label for="tpRiskPct">Max risk per trade (%)</label>
+                  <input type="number" step="any" min="0" max="100" id="tpRiskPct" class="custom-input" placeholder="e.g. 1">
+                </div>
+              </div>
+              <div class="tp-tool-out" id="tpSizeOut"></div>
+            </div>
+
+            <div class="tp-tool-panel" data-panel="avg" role="tabpanel">
+              <p class="tp-tool-help">See what buying more at your next target buy price does to your average cost.</p>
+              <div class="tp-tool-inputs">
+                <div class="tp-field">
+                  <label for="tpAvgQty">Buy this many more</label>
+                  <input type="number" step="any" min="0" id="tpAvgQty" class="custom-input" placeholder="e.g. 5">
+                </div>
+              </div>
+              <div class="tp-tool-out" id="tpAvgOut"></div>
+            </div>
+
+            <div class="tp-tool-panel" data-panel="charges" role="tabpanel">
+              <p class="tp-tool-help">Estimated costs of buying and then selling your quantity at the target sell price.</p>
+              <div class="tp-tool-inputs">
+                <div class="tp-field tp-india-only">
+                  <label for="tpMode">Trade type</label>
+                  <select id="tpMode" class="custom-select">
+                    <option value="delivery">Delivery (CNC)</option>
+                    <option value="intraday">Intraday (MIS)</option>
+                  </select>
+                </div>
+                <div class="tp-field tp-india-only">
+                  <label for="tpExchange">Exchange</label>
+                  <select id="tpExchange" class="custom-select">
+                    <option value="NSE">NSE</option>
+                    <option value="BSE">BSE</option>
+                  </select>
+                </div>
+                <div class="tp-field tp-brokerage-field">
+                  <label for="tpBrokerage">Brokerage per order <span class="tp-cur"></span></label>
+                  <input type="number" step="any" min="0" id="tpBrokerage" class="custom-input" placeholder="0">
+                </div>
+                <div class="tp-field tp-india-only tp-delivery-only">
+                  <label for="tpDpCharge">DP charge per sell (₹)</label>
+                  <input type="number" step="any" min="0" id="tpDpCharge" class="custom-input" placeholder="15.34">
+                </div>
+                <div class="tp-field tp-india-only tp-delivery-only">
+                  <label for="tpHolding">Holding period at sale</label>
+                  <select id="tpHolding" class="custom-select">
+                    <option value="short">12 months or less (STCG 20% + cess)</option>
+                    <option value="long">More than 12 months (LTCG 12.5% + cess)</option>
+                  </select>
+                </div>
+                <div class="tp-field tp-india-only tp-delivery-only">
+                  <label for="tpLtcgUsed">LTCG exemption already used this FY (₹)</label>
+                  <input type="number" step="any" min="0" id="tpLtcgUsed" class="custom-input" placeholder="0">
+                </div>
+              </div>
+              <div class="tp-tool-out" id="tpChargesOut"></div>
+            </div>
+
+            <div class="tp-tool-panel" data-panel="alerts" role="tabpanel">
+              <p class="tp-tool-help">Get notified when a watched share with a trade plan reaches its sell target, next buy price or stop-loss. Checked each time prices refresh (about every minute).</p>
+              <div class="tp-alert-row">
+                <button type="button" class="btn btn-outline" id="tpAlertsBtn">Enable price alerts</button>
+                <span class="tp-alert-status" id="tpAlertsStatus"></span>
+              </div>
+              <p class="tp-tool-note">Alerts work only while this page is open in your browser. Each alert fires once per share and zone per session.</p>
+            </div>
+          </details>
         </section>
 
         <!-- Condition & Growth Scorecard Row -->
@@ -230,18 +388,18 @@
             <div class="card-header">
               <h2 class="card-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                Share Condition & Growth Status
+                Technical Condition
               </h2>
-              <span class="info-tooltip" title="Calculated using Technical Momentum, Moving Averages, RSI, and Market Context">ⓘ</span>
+              <span class="info-tooltip" title="A rules-based score from real daily prices: trend vs moving averages, RSI, MACD, 52-week position and volume. It describes past price behaviour; it is not a buy/sell recommendation.">ⓘ</span>
             </div>
             
             <div class="growth-scorecard-body">
               <!-- Visual Condition Badge -->
-              <div class="condition-badge-large growing" id="conditionBadge">
-                <div class="badge-icon" id="badgeIcon">🚀</div>
+              <div class="condition-badge-large neutral-state" id="conditionBadge">
+                <div class="badge-icon" id="badgeIcon">⏳</div>
                 <div class="badge-content">
-                  <div class="badge-status" id="badgeStatus">STRONG BUY / GROWING</div>
-                  <div class="badge-subtitle" id="badgeSubtitle">High upward momentum & positive macro alignment</div>
+                  <div class="badge-status" id="badgeStatus">Loading analysis…</div>
+                  <div class="badge-subtitle" id="badgeSubtitle">Computed from real daily closing prices</div>
                 </div>
               </div>
 
@@ -250,84 +408,61 @@
                 <div class="score-dial">
                   <svg class="dial-svg" viewBox="0 0 100 100">
                     <circle class="dial-bg" cx="50" cy="50" r="42"/>
-                    <circle class="dial-progress" id="dialProgress" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="50"/>
+                    <circle class="dial-progress" id="dialProgress" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"/>
                   </svg>
                   <div class="score-text">
-                    <span class="score-val" id="growthScoreVal">84</span>
+                    <span class="score-val" id="growthScoreVal">—</span>
                     <span class="score-max">/100</span>
-                    <span class="score-label">Growth Score</span>
+                    <span class="score-label">Tech Score</span>
                   </div>
                 </div>
-                <div class="growth-score-breakdown">
-                  <div class="score-row">
-                    <span>Technical Trend:</span>
-                    <strong class="text-success" id="techTrendVal">Bullish (Above 50-SMA)</strong>
-                  </div>
-                  <div class="score-row">
-                    <span>Momentum (RSI):</span>
-                    <strong id="rsiVal">64.5 (Healthy Momentum)</strong>
-                  </div>
-                  <div class="score-row">
-                    <span>India Market Sentiment:</span>
-                    <strong class="text-success" id="indiaSentimentVal">Bullish (+78%)</strong>
-                  </div>
-                  <div class="score-row">
-                    <span>World Market Context:</span>
-                    <strong class="text-success" id="worldSentimentVal">Positive (+70%)</strong>
-                  </div>
+                <div class="growth-score-breakdown" id="scoreBreakdown">
+                  <div class="score-row"><span>Score breakdown loading…</span></div>
                 </div>
               </div>
 
               <!-- Summary Rationale -->
               <div class="condition-summary-box">
-                <span class="box-title">⚡ Quick Verdict:</span>
-                <p id="quickVerdictText">This share exhibits strong growing signals. Backed by solid earnings performance in India and favorable global sector tailwinds, technical indicators point to continued upward growth in the short to medium term.</p>
+                <span class="box-title">Summary:</span>
+                <p id="quickVerdictText">Loading…</p>
               </div>
             </div>
           </div>
 
-          <!-- Market Context & Macro Situation Card (India vs World) -->
+          <!-- Market Snapshot & Fundamentals Card (real data) -->
           <div class="card market-context-card">
             <div class="card-header">
               <h2 class="card-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                Market Situation (India vs World Impact)
+                Market Snapshot &amp; Fundamentals
               </h2>
             </div>
 
             <div class="context-grid">
-              <!-- India Market Situation Card -->
               <div class="context-sub-card india-card">
                 <div class="context-sub-header">
-                  <span class="flag-icon">🇮🇳</span>
+                  <span class="flag-icon">📊</span>
                   <div>
-                    <div class="context-country">India Market Situation</div>
-                    <div class="context-sub-tag" id="indiaImpactTag">Domestic Tailwinds Favorable</div>
+                    <div class="context-country">Benchmarks today</div>
+                    <div class="context-sub-tag">How this share compares with its home index</div>
                   </div>
-                  <span class="impact-pill positive" id="indiaImpactPill">High Growth Driver</span>
                 </div>
-                <ul class="context-bullets" id="indiaContextList">
-                  <li>Strong domestic demand and retail participation supporting key sectoral indices.</li>
-                  <li>Union Budget infrastructure allocation creating direct tailwinds.</li>
-                  <li>RBI policy stability keeping corporate borrowing costs balanced.</li>
-                </ul>
+                <div class="snapshot-rows" id="benchmarkRows">
+                  <div class="snapshot-empty">Loading indices…</div>
+                </div>
               </div>
 
-              <!-- World / Global Market Situation Card -->
               <div class="context-sub-card global-card">
                 <div class="context-sub-header">
-                  <span class="flag-icon">🌐</span>
+                  <span class="flag-icon">🏢</span>
                   <div>
-                    <div class="context-country">Global / World Situation</div>
-                    <div class="context-sub-tag" id="globalImpactTag">Macro Tech & Commodity Flow</div>
+                    <div class="context-country">Company fundamentals</div>
+                    <div class="context-sub-tag" id="fundamentalsTag">From latest reported financials</div>
                   </div>
-                  <span class="impact-pill positive" id="globalImpactPill">Moderate Support</span>
                 </div>
-                <ul class="context-bullets" id="globalContextList">
-                  <li>US Federal Reserve rate expectations easing tech & capital market volatility.</li>
-                  <li>Global supply chain stabilization boosting international revenue streams.</li>
-                  <li>Energy price stability mitigating input cost inflation for manufacturing.</li>
-                </ul>
+                <div class="fund-grid" id="fundamentalsGrid">
+                  <div class="snapshot-empty">Loading fundamentals…</div>
+                </div>
               </div>
             </div>
           </div>
@@ -345,9 +480,9 @@
                   Price Analysis & Technical Indicators
                 </h2>
                 <div class="chart-legend">
-                  <span class="legend-item"><span class="color-dot price"></span> Price</span>
-                  <span class="legend-item"><span class="color-dot sma50"></span> 50-SMA</span>
-                  <span class="legend-item"><span class="color-dot sma200"></span> 200-SMA</span>
+                  <span class="legend-item"><span class="color-dot price"></span> Close</span>
+                  <span class="legend-item" id="legendSma50"><span class="color-dot sma50"></span> 50-day SMA</span>
+                  <span class="legend-item" id="legendSma200"><span class="color-dot sma200"></span> 200-day SMA</span>
                 </div>
               </div>
 
@@ -365,6 +500,7 @@
             <!-- Canvas Container -->
             <div class="canvas-wrapper">
               <canvas id="stockChartCanvas"></canvas>
+              <div class="chart-status" id="chartStatus">Loading chart…</div>
             </div>
           </div>
 
@@ -380,46 +516,60 @@
             <div class="metrics-grid">
               <div class="metric-item">
                 <span class="m-label">Market Cap</span>
-                <span class="m-val" id="metricMarketCap">₹20,60,000 Cr</span>
+                <span class="m-val" id="metricMarketCap">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">P/E Ratio</span>
-                <span class="m-val" id="metricPe">28.4</span>
+                <span class="m-val" id="metricPe">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">52-Week High</span>
-                <span class="m-val" id="metric52High">₹3,217.90</span>
+                <span class="m-val" id="metric52High">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">52-Week Low</span>
-                <span class="m-val" id="metric52Low">₹2,220.30</span>
+                <span class="m-val" id="metric52Low">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">RSI (14)</span>
-                <span class="m-val text-success" id="metricRsi">64.5</span>
+                <span class="m-val" id="metricRsi">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">MACD (12,26,9)</span>
+                <span class="m-val" id="metricMacd">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">50-Day Moving Avg</span>
-                <span class="m-val" id="metricSma50">₹2,950.00</span>
+                <span class="m-val" id="metricSma50">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">200-Day Moving Avg</span>
-                <span class="m-val" id="metricSma200">₹2,810.00</span>
+                <span class="m-val" id="metricSma200">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Volatility (annualised)</span>
+                <span class="m-val" id="metricVol">—</span>
               </div>
               <div class="metric-item">
                 <span class="m-label">Dividend Yield</span>
-                <span class="m-val" id="metricDivYield">0.35%</span>
+                <span class="m-val" id="metricDivYield">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Return 1M</span>
+                <span class="m-val" id="metricRet1M">—</span>
+              </div>
+              <div class="metric-item">
+                <span class="m-label">Return 1Y</span>
+                <span class="m-val" id="metricRet1Y">—</span>
               </div>
             </div>
+            <div class="metrics-asof" id="metricsAsOf"></div>
 
             <!-- Indicator Signals Box -->
             <div class="signals-box">
-              <div class="signals-header">Technical Indicators Checklist:</div>
+              <div class="signals-header">Technical signals (from daily closes):</div>
               <div class="signal-pills" id="signalPills">
-                <span class="sig-pill positive">✓ Price > 50 SMA</span>
-                <span class="sig-pill positive">✓ Golden Cross Active</span>
-                <span class="sig-pill positive">✓ Healthy RSI</span>
-                <span class="sig-pill neutral">⚡ Volume Moderate</span>
+                <span class="sig-pill neutral">Loading…</span>
               </div>
             </div>
           </div>
@@ -431,13 +581,9 @@
             <div class="card-header">
               <h2 class="card-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/></svg>
-                Market News & Sentiment Tracker
+                Latest News
               </h2>
-              <div class="news-filter-tabs">
-                <button class="news-tab active" data-newsfilter="all">All News</button>
-                <button class="news-tab" data-newsfilter="india">🇮🇳 India Market</button>
-                <button class="news-tab" data-newsfilter="global">🌐 World Market</button>
-              </div>
+              <span class="news-for" id="newsForLabel"></span>
             </div>
 
             <div class="news-feed-list" id="newsFeedList">
@@ -453,7 +599,7 @@
         <div class="hub-header">
           <div>
             <h1 style="font-family:'Outfit',sans-serif; font-size:1.6rem; font-weight:800;">My Watchlists Portfolio Hub</h1>
-            <p style="font-size:0.85rem; color:var(--text-muted);">Manage your custom watchlists, track growth scores, and organize Indian & Global shares.</p>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Manage your custom watchlists and organize Indian & Global shares.</p>
           </div>
           <button class="btn btn-primary btn-glow" id="btnHubCreateWatchlist">
             + Create New Watchlist
@@ -538,10 +684,10 @@
           <button class="modal-close-btn" id="closeAddTickerModalBtn">&times;</button>
         </div>
         <div class="modal-body" style="gap:1rem;">
-          <p style="font-size:0.85rem; color:var(--text-muted);">Type any Indian or Global share ticker symbol or company name (e.g. <code>SBIN.NS</code>, <code>WIPRO.NS</code>, <code>AMD</code>, <code>GOOGL</code>, <code>META</code>) to analyze and add to your active watchlist.</p>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Type an exact ticker symbol (e.g. <code>SBIN.NS</code>, <code>WIPRO.NS</code>, <code>AMD</code>, <code>GOOGL</code>, <code>META</code>). For India, a plain symbol like <code>SBIN</code> is looked up on NSE (<code>.NS</code>). The ticker is checked against live market data before it's added.</p>
           <div class="form-group">
-            <label style="font-size:0.75rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Ticker Symbol / Name:</label>
-            <input type="text" id="customTickerInput" class="custom-input" placeholder="e.g. SBIN.NS or Google" autocomplete="off">
+            <label style="font-size:0.75rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Ticker Symbol:</label>
+            <input type="text" id="customTickerInput" class="custom-input" placeholder="e.g. SBIN.NS or GOOGL" autocomplete="off">
           </div>
           <div class="form-group">
             <label style="font-size:0.75rem; font-weight:600; color:var(--text-main); margin-bottom:0.4rem; display:block;">Market Region:</label>
@@ -558,15 +704,15 @@
       </div>
     </div>
 
-    <!-- AI Share Analysis Report Modal Drawer -->
+    <!-- Analysis Report Modal -->
     <div class="modal-overlay" id="aiModalOverlay">
       <div class="modal-card">
         <div class="modal-header">
           <div class="modal-title">
-            <div class="ai-sparkle-icon">✨</div>
+            <div class="ai-sparkle-icon">📑</div>
             <div>
-              <h2 id="aiModalTitle">AI Share Prediction & Outlook Report</h2>
-              <span class="modal-subtitle" id="aiModalSubtitle">Deep analytical evaluation for Reliance Industries Ltd (RELIANCE.NS)</span>
+              <h2 id="aiModalTitle">Analysis Report</h2>
+              <span class="modal-subtitle" id="aiModalSubtitle"></span>
             </div>
           </div>
           <button class="modal-close-btn" id="closeAiModalBtn">&times;</button>
@@ -593,9 +739,10 @@
 
   <!-- Application Scripts -->
   <script src="js/stockDatabase.js"></script>
+  <script src="js/marketData.js"></script>
+  <script src="js/tradeTools.js"></script>
   <script src="js/watchlistManager.js"></script>
-  <script src="js/stockEngine.js"></script>
-  <script src="js/marketContextEngine.js"></script>
+  <script src="js/tradePlanManager.js"></script>
   <script src="js/chartEngine.js"></script>
   <script src="js/app.js"></script>
 </body>

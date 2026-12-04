@@ -1,6 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 import json
+from datetime import datetime
 
 db = SQLAlchemy()
 
@@ -43,4 +44,33 @@ class Watchlist(db.Model):
             'region': self.region,
             'isDefault': self.is_default,
             'symbols': self.get_symbols()
+        }
+
+
+class TradePlan(db.Model):
+    """Per-user, per-share price plan: what I bought at, where I'll sell, where I'll buy again."""
+    __tablename__ = 'trade_plans'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    symbol = db.Column(db.String(32), nullable=False)
+    buy_price = db.Column(db.Float, nullable=True)        # Price I purchased at (avg)
+    quantity = db.Column(db.Float, nullable=True)         # Shares held (optional)
+    sell_price = db.Column(db.Float, nullable=True)       # Target sell price
+    next_buy_price = db.Column(db.Float, nullable=True)   # Next target purchase price
+    stop_loss = db.Column(db.Float, nullable=True)        # Exit price to cap losses
+    notes = db.Column(db.Text, nullable=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (db.UniqueConstraint('user_id', 'symbol', name='uq_tradeplan_user_symbol'),)
+
+    def to_dict(self):
+        return {
+            'symbol': self.symbol,
+            'buyPrice': self.buy_price,
+            'quantity': self.quantity,
+            'sellPrice': self.sell_price,
+            'nextBuyPrice': self.next_buy_price,
+            'stopLoss': self.stop_loss,
+            'notes': self.notes or '',
+            'updatedAt': self.updated_at.isoformat() if self.updated_at else None,
         }

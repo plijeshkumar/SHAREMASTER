@@ -35,7 +35,7 @@ def seed_db():
                 region="India",
                 is_default=False
             )
-            w2.set_symbols(["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "TATAMOTORS.NS", "INFY.NS"])
+            w2.set_symbols(["RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "TMPV.NS", "INFY.NS"])
 
             w3 = Watchlist(
                 id="default_global_" + str(uuid.uuid4())[:8],
