@@ -112,3 +112,72 @@ const ChartEngine = {
     return { hasSma50, hasSma200 };
   }
 };
+
+/**
+ * "Growth of 100" chart: the share vs its benchmark index, both rebased to 100 at the start.
+ * cmp: {range, labels, stock:[], benchmark:{name, values:[]}}; opts: {symbol, log}
+ */
+const CompareChart = {
+  chartInstance: null,
+
+  destroy() {
+    if (this.chartInstance) { this.chartInstance.destroy(); this.chartInstance = null; }
+  },
+
+  render(canvas, cmp, opts = {}) {
+    if (!canvas || typeof Chart === "undefined") return;
+    this.destroy();
+    const fmtGrowth = (v) => {
+      const pct = v - 100;
+      return `${v.toLocaleString("en-IN", { maximumFractionDigits: v >= 1000 ? 0 : 1 })} (${pct >= 0 ? "+" : ""}${pct.toLocaleString("en-IN", { maximumFractionDigits: 1 })}%)`;
+    };
+    const labels = (cmp.labels || []).map(l => ChartEngine.formatLabel(l, cmp.range === "1M" ? "1M" : "1Y"));
+    const datasets = [{
+      label: opts.symbol || "Share",
+      data: cmp.stock || [],
+      borderColor: "#6366f1",
+      backgroundColor: "rgba(99, 102, 241, 0.12)",
+      borderWidth: 2.2, fill: false, tension: 0.15, pointRadius: 0, pointHoverRadius: 4, spanGaps: true
+    }];
+    const bench = cmp.benchmark || {};
+    if (Array.isArray(bench.values) && bench.values.some(v => v != null)) {
+      datasets.push({
+        label: bench.name || "Index",
+        data: bench.values,
+        borderColor: "#9ca3af",
+        borderWidth: 1.8, borderDash: [5, 4], fill: false, tension: 0.15, pointRadius: 0, pointHoverRadius: 4, spanGaps: true
+      });
+    }
+    this.chartInstance = new Chart(canvas, {
+      type: "line",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 250 },
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: true, position: "top", align: "start", labels: { color: "#9ca3af", boxWidth: 18, boxHeight: 2, font: { size: 11 } } },
+          tooltip: {
+            backgroundColor: "rgba(15, 22, 36, 0.95)", titleColor: "#f3f4f6", bodyColor: "#d1d5db",
+            borderColor: "rgba(99, 102, 241, 0.4)", borderWidth: 1, padding: 10,
+            filter: (item) => item.parsed && item.parsed.y != null,
+            callbacks: { label: (c) => `${c.dataset.label}: ${fmtGrowth(c.parsed.y)}` }
+          }
+        },
+        scales: {
+          x: { grid: { color: "rgba(255, 255, 255, 0.04)" }, ticks: { color: "#6b7280", font: { size: 11 }, maxTicksLimit: 7, maxRotation: 0, autoSkip: true } },
+          y: {
+            type: opts.log ? "logarithmic" : "linear",
+            position: "right",
+            grid: { color: "rgba(255, 255, 255, 0.04)" },
+            ticks: {
+              color: "#6b7280", font: { size: 11 }, maxTicksLimit: 7,
+              callback: (v) => Number(v).toLocaleString("en-IN", { maximumFractionDigits: 0 })
+            }
+          }
+        }
+      }
+    });
+  }
+};

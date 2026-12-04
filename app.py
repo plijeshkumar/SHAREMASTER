@@ -22,7 +22,9 @@ from analytics import (
     probability_range, backtest_sma50, performance,
 )
 
-app = Flask(__name__, static_folder='.', static_url_path='')
+# No catch-all static folder: only the routes below serve files, so source code,
+# the database file and .git are never downloadable.
+app = Flask(__name__, static_folder=None)
 
 # Configuration
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'sharepulse-super-secret-key')
@@ -75,6 +77,14 @@ with app.app_context():
 @app.route('/')
 def index():
     return send_file('index.html')
+
+@app.route('/guide')
+def user_guide():
+    return send_file('guide/index.html')
+
+@app.route('/guide/img/<path:path>')
+def guide_img(path):
+    return send_from_directory('guide/img', path)
 
 @app.route('/css/<path:path>')
 def send_css(path):
@@ -617,6 +627,81 @@ def build_performance(symbol, close):
         bench_df = _safe(get_daily, bench_symbol, '5y')   # cached TTL_DAILY (15 min)
         bench = bench_df['Close'] if bench_df is not None else None
     return performance(close, bench, bench_symbol, bench_name)
+
+
+COMPARE_RANGES = {'1M': pd.DateOffset(months=1), '6M': pd.DateOffset(months=6), '1Y': pd.DateOffset(years=1),
+                  '3Y': pd.DateOffset(years=3), '5Y': pd.DateOffset(years=5)}
+
+def benchmark_for(symbol):
+    if region_for(symbol).startswith('India') or symbol in ('^NSEI', '^BSESN', '^NSEBANK'):
+        return '^NSEI', 'NIFTY 50'
+    return '^GSPC', 'S&P 500'
+
+def build_compare(symbol, rng):
+    """Stock vs benchmark, both rebased to 100 at the start of the range ("growth of 100")."""
+    df = get_daily(symbol, '5y')
+    if df is None:
+        return None
+    stock = df['Close'].copy()
+    stock.index = pd.to_datetime(stock.index.date)
+    stock = stock.groupby(level=0).last()
+    start = stock.index[-1] - COMPARE_RANGES[rng]
+    stock = stock[stock.index >= start]
+    if len(stock) < 2:
+        return None
+
+    bench_symbol, bench_name = benchmark_for(symbol)
+    bench = None
+    if bench_symbol != symbol:
+        bdf = _safe(get_daily, bench_symbol, '5y')
+        if bdf is not None:
+            b = bdf['Close'].copy()
+            b.index = pd.to_datetime(b.index.date)
+            b = b.groupby(level=0).last()
+            # Align to the stock's trading days; carry the last index close over market-holiday gaps.
+            bench = b.reindex(b.index.union(stock.index)).ffill().reindex(stock.index)
+
+    if rng in ('3Y', '5Y'):   # weekly points keep the payload small for long ranges
+        keep = stock.groupby(stock.index.to_period('W')).tail(1).index
+        stock = stock.loc[keep]
+        bench = bench.loc[keep] if bench is not None else None
+
+    def rebase(series):
+        if series is None:
+            return None
+        first = series.dropna()
+        if first.empty or first.iloc[0] <= 0:
+            return None
+        return [None if pd.isna(v) else round(float(v) / float(first.iloc[0]) * 100, 2) for v in series]
+
+    stock_r = rebase(stock)
+    bench_r = rebase(bench)
+    return {
+        'symbol': symbol, 'range': rng,
+        'labels': [d.strftime('%Y-%m-%d') for d in stock.index],
+        'stock': stock_r,
+        'benchmark': {'symbol': bench_symbol, 'name': bench_name, 'values': bench_r},
+        'stockEnd': stock_r[-1] if stock_r else None,
+        'benchmarkEnd': next((v for v in reversed(bench_r or []) if v is not None), None),
+    }
+
+@app.route('/api/stock/<symbol>/compare', methods=['GET'])
+@login_required
+def get_stock_compare(symbol):
+    symbol = clean_symbol(symbol)
+    rng = (request.args.get('range') or '1Y').upper()
+    if not symbol:
+        return fail('Invalid symbol', 400)
+    if rng not in COMPARE_RANGES:
+        return fail('range must be one of ' + ', '.join(COMPARE_RANGES), 400)
+    try:
+        data = cached(('compare', symbol, rng), TTL_HISTORY, lambda: build_compare(symbol, rng))
+    except Exception as e:
+        print(f"compare error {symbol}: {e}", flush=True)
+        return fail(f'Comparison failed: {e}', 502)
+    if not data:
+        return fail('Not enough price history for this range', 404)
+    return ok(data)
 
 
 @app.route('/api/stock/<symbol>/analysis', methods=['GET'])

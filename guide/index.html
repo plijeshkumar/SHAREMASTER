@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SharePulse User Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f19; --bg-card: #121826; --bg-soft: rgba(255,255,255,0.03);
+      --border: rgba(255,255,255,0.08); --text: #f3f4f6; --muted: #9ca3af; --dim: #6b7280;
+      --primary: #6366f1; --green: #10b981; --red: #ef4444; --amber: #f59e0b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.65; }
+    html[data-lang="ml"] body { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; line-height: 1.85; }
+    a { color: #a5b4fc; }
+    /* Language switching: only the active language's blocks are shown */
+    html[data-lang="en"] .ml, html[data-lang="ml"] .en { display: none !important; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 1rem; padding: 0.8rem 1.25rem; background: rgba(11,15,25,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .brand { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
+    .brand span { color: var(--primary); }
+    .topbar .spacer { flex: 1; }
+    .lang { display: inline-flex; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 9px; padding: 2px; }
+    .lang button { background: none; border: 0; color: var(--muted); font: 600 0.8rem 'Inter', sans-serif; padding: 0.35rem 0.7rem; border-radius: 7px; cursor: pointer; }
+    .lang button[lang="ml"] { font-family: 'Noto Sans Malayalam', sans-serif; }
+    .lang button.active { background: var(--primary); color: #fff; }
+    .tbtn { color: var(--text); text-decoration: none; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--border); border-radius: 9px; padding: 0.4rem 0.75rem; background: none; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .tbtn:hover { background: rgba(255,255,255,0.06); }
+
+    .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2rem; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    nav.toc { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 96px); overflow-y: auto; font-size: 0.85rem; }
+    nav.toc .toc-title { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+    nav.toc ol { list-style: none; display: flex; flex-direction: column; gap: 0.15rem; }
+    nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 7px; }
+    nav.toc a:hover { color: var(--text); background: var(--bg-soft); }
+
+    main { min-width: 0; }
+    .hero { background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(16,185,129,0.08)); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.6rem; margin-bottom: 1.5rem; }
+    .hero h1 { font-family: 'Outfit', sans-serif; font-size: 1.9rem; line-height: 1.25; margin-bottom: 0.5rem; }
+    html[data-lang="ml"] .hero h1, html[data-lang="ml"] h2, html[data-lang="ml"] h3 { font-family: 'Noto Sans Malayalam', sans-serif; }
+    .hero p { color: var(--muted); }
+
+    section.chapter { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem; }
+    h2 { font-family: 'Outfit', sans-serif; font-size: 1.35rem; margin-bottom: 0.75rem; display: flex; gap: 0.6rem; align-items: baseline; }
+    h2 .num { color: var(--primary); font-size: 1rem; }
+    h3 { font-size: 1.02rem; margin: 1.2rem 0 0.4rem; }
+    p { margin-bottom: 0.7rem; }
+    ul, ol.steps { margin: 0 0 0.8rem 1.3rem; }
+    li { margin-bottom: 0.35rem; }
+    strong { color: #fff; }
+    .ui { font-family: 'Inter', sans-serif; font-weight: 600; background: rgba(99,102,241,0.16); border: 1px solid rgba(99,102,241,0.35); color: #c7d2fe; padding: 0.05rem 0.4rem; border-radius: 6px; font-size: 0.88em; white-space: nowrap; }
+    figure { margin: 1rem 0 1.1rem; }
+    figure a { display: block; }
+    figure img { display: block; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); background: #0b0f19; }
+    figure img.narrow { max-width: min(420px, 100%); }
+    figcaption { font-size: 0.8rem; color: var(--dim); margin-top: 0.4rem; }
+    .note, .warn, .tip { border-radius: 10px; padding: 0.8rem 1rem; margin: 0.9rem 0; font-size: 0.93rem; }
+    .note { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3); }
+    .tip { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); }
+    .warn { background: rgba(245,158,11,0.09); border: 1px solid rgba(245,158,11,0.35); }
+    .note p:last-child, .warn p:last-child, .tip p:last-child { margin-bottom: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 0.6rem 0 1rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .pill { display: inline-block; font-weight: 700; font-size: 0.8rem; padding: 0.1rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+    .p-red { background: rgba(239,68,68,0.15); color: #fca5a5; } .p-green { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+    .p-indigo { background: rgba(99,102,241,0.18); color: #c7d2fe; } .p-amber { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .p-grey { background: rgba(255,255,255,0.08); color: var(--muted); }
+    dl.glossary { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 0.1rem 1rem; }
+    dl.glossary dt { font-weight: 700; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+    dl.glossary dd { color: var(--muted); padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+    footer { color: var(--dim); font-size: 0.85rem; text-align: center; padding: 1rem; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.toc { position: static; max-height: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+    }
+    @media (max-width: 600px) {
+      .topbar { flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem; }
+      .layout { padding: 1rem 1rem 3rem; }
+      section.chapter { padding: 1.1rem; }
+      .hero h1 { font-size: 1.5rem; }
+      dl.glossary { grid-template-columns: 1fr; }
+      dl.glossary dt { border-bottom: 0; padding-bottom: 0; }
+      .print-btn { display: none; }
+    }
+    @media print {
+      :root { --bg: #fff; --bg-card: #fff; --text: #111; --muted: #333; --dim: #555; --border: #ddd; }
+      body { background: #fff; color: #111; }
+      strong { color: #000; }
+      .topbar, nav.toc { display: none; }
+      .layout { display: block; padding: 0; }
+      section.chapter { break-inside: avoid-page; border: 0; padding: 0.5rem 0; }
+      figure { break-inside: avoid; }
+      .ui { color: #312e81; background: #eef2ff; }
+      a { color: #312e81; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SharePulse<span>AI</span> · <span class="en" style="color:inherit">User Guide</span><span class="ml" lang="ml" style="color:inherit">ഉപയോക്തൃ ഗൈഡ്</span></div>
+    <div class="spacer"></div>
+    <div class="lang" role="group" aria-label="Language / ഭാഷ">
+      <button type="button" data-lang="en">English</button>
+      <button type="button" data-lang="ml" lang="ml">മലയാളം</button>
+    </div>
+    <button type="button" class="tbtn print-btn" onclick="window.print()"><span class="en">🖨 Print / PDF</span><span class="ml" lang="ml">🖨 പ്രിന്റ് / PDF</span></button>
+    <a class="tbtn" href="/"><span class="en">← Back to app</span><span class="ml" lang="ml">← ആപ്പിലേക്ക്</span></a>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Contents">
+      <div class="toc-title"><span class="en">Contents</span><span class="ml" lang="ml">ഉള്ളടക്കം</span></div>
+      <ol>
+        <li><a href="#start"><span class="en">1. Before you start</span><span class="ml" lang="ml">1. തുടങ്ങുന്നതിന് മുമ്പ്</span></a></li>
+        <li><a href="#login"><span class="en">2. Logging in</span><span class="ml" lang="ml">2. ലോഗിൻ ചെയ്യൽ</span></a></li>
+        <li><a href="#screen"><span class="en">3. The screen at a glance</span><span class="ml" lang="ml">3. സ്ക്രീൻ ഒറ്റനോട്ടത്തിൽ</span></a></li>
+        <li><a href="#watchlists"><span class="en">4. Watchlists</span><span class="ml" lang="ml">4. വാച്ച്‌ലിസ്റ്റുകൾ</span></a></li>
+        <li><a href="#search"><span class="en">5. Finding a share</span><span class="ml" lang="ml">5. ഷെയർ കണ്ടെത്തൽ</span></a></li>
+        <li><a href="#header"><span class="en">6. Share price & buttons</span><span class="ml" lang="ml">6. ഷെയർ വിലയും ബട്ടണുകളും</span></a></li>
+        <li><a href="#performance"><span class="en">7. Performance & Outlook</span><span class="ml" lang="ml">7. Performance & Outlook</span></a></li>
+        <li><a href="#ai"><span class="en">8. AI explanation</span><span class="ml" lang="ml">8. AI വിശദീകരണം</span></a></li>
+        <li><a href="#plan"><span class="en">9. My Trade Plan</span><span class="ml" lang="ml">9. My Trade Plan</span></a></li>
+        <li><a href="#tools"><span class="en">10. Trader tools</span><span class="ml" lang="ml">10. Trader tools</span></a></li>
+        <li><a href="#more"><span class="en">11. Charts, indicators & news</span><span class="ml" lang="ml">11. ചാർട്ട്, സൂചകങ്ങൾ, വാർത്ത</span></a></li>
+        <li><a href="#report"><span class="en">12. Analysis Report</span><span class="ml" lang="ml">12. Analysis Report</span></a></li>
+        <li><a href="#hub"><span class="en">13. Watchlists Hub</span><span class="ml" lang="ml">13. Watchlists Hub</span></a></li>
+        <li><a href="#example"><span class="en">14. Example: plan your next purchase</span><span class="ml" lang="ml">14. ഉദാഹരണം: അടുത്ത വാങ്ങൽ പ്ലാൻ ചെയ്യാം</span></a></li>
+        <li><a href="#habits"><span class="en">15. Good habits</span><span class="ml" lang="ml">15. നല്ല ശീലങ്ങൾ</span></a></li>
+        <li><a href="#faq"><span class="en">16. Questions & problems</span><span class="ml" lang="ml">16. സംശയങ്ങളും പ്രശ്നങ്ങളും</span></a></li>
+        <li><a href="#storage"><span class="en">17. Where your data is saved</span><span class="ml" lang="ml">17. നിങ്ങളുടെ വിവരങ്ങൾ എവിടെ സൂക്ഷിക്കുന്നു</span></a></li>
+        <li><a href="#glossary"><span class="en">18. Glossary of terms</span><span class="ml" lang="ml">18. പദങ്ങളുടെ അർത്ഥം</span></a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <div class="hero">
+        <div class="en">
+          <h1>SharePulse user guide</h1>
+          <p>A step-by-step guide for new traders: how to follow shares, understand their past performance, and plan your purchases, sales and stop-losses.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h1>SharePulse ഉപയോക്തൃ ഗൈഡ്</h1>
+          <p>പുതിയ ട്രേഡർമാർക്കുള്ള ഘട്ടം ഘട്ടമായുള്ള ഗൈഡ്: ഷെയറുകൾ എങ്ങനെ പിന്തുടരാം, അവയുടെ മുൻകാല പ്രകടനം എങ്ങനെ മനസ്സിലാക്കാം, വാങ്ങലും വിൽപ്പനയും സ്റ്റോപ്പ്-ലോസും എങ്ങനെ പ്ലാൻ ചെയ്യാം.</p>
+          <p>ശ്രദ്ധിക്കുക: ആപ്പിലെ ബട്ടണുകളുടെയും വിഭാഗങ്ങളുടെയും പേരുകൾ സ്ക്രീനിൽ കാണുന്നതുപോലെ ഇംഗ്ലീഷിൽ തന്നെ <span class="ui">ഇങ്ങനെ</span> നൽകിയിരിക്കുന്നു.</p>
+        </div>
+      </div>
+
+      <!-- 1. Before you start -->
+      <section class="chapter" id="start">
+        <div class="en">
+          <h2><span class="num">1</span> Before you start</h2>
+          <p>SharePulse helps you study Indian (NSE/BSE) and global shares using <strong>real market data</strong>: prices, charts, past returns, technical indicators, company figures and news. It also lets you write down a <strong>trade plan</strong> for each share and works out risk, charges and tax for you.</p>
+          <div class="warn">
+            <p><strong>Please read:</strong></p>
+            <ul>
+              <li>This app explains <strong>past data</strong>. It is <strong>not investment advice</strong> and it cannot predict prices.</li>
+              <li>Prices come from Yahoo Finance and <strong>may be delayed</strong>. Always check the price in your broker's app before you buy or sell.</li>
+              <li>A dash <strong>“—”</strong> means a value is not available. The app never makes up numbers.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">1</span> തുടങ്ങുന്നതിന് മുമ്പ്</h2>
+          <p>ഇന്ത്യൻ (NSE/BSE) ഷെയറുകളും വിദേശ ഷെയറുകളും <strong>യഥാർത്ഥ മാർക്കറ്റ് ഡാറ്റ</strong> ഉപയോഗിച്ച് പഠിക്കാൻ SharePulse സഹായിക്കുന്നു: വില, ചാർട്ടുകൾ, മുൻകാല റിട്ടേണുകൾ, ടെക്നിക്കൽ സൂചകങ്ങൾ, കമ്പനി കണക്കുകൾ, വാർത്തകൾ. ഓരോ ഷെയറിനും ഒരു <strong>ട്രേഡ് പ്ലാൻ</strong> എഴുതി വയ്ക്കാനും, റിസ്ക്, ചാർജുകൾ, നികുതി എന്നിവ കണക്കാക്കാനും ഇതിൽ സൗകര്യമുണ്ട്.</p>
+          <div class="warn">
+            <p><strong>ദയവായി വായിക്കുക:</strong></p>
+            <ul>
+              <li>ഈ ആപ്പ് <strong>മുൻകാല ഡാറ്റ</strong> വിശദീകരിക്കുന്നു. ഇത് <strong>നിക്ഷേപ ഉപദേശമല്ല</strong>; ഭാവി വില പ്രവചിക്കാൻ ഇതിന് കഴിയില്ല.</li>
+              <li>വിലകൾ Yahoo Finance-ൽ നിന്നാണ് വരുന്നത്, അവ <strong>അൽപ്പം വൈകിയേക്കാം</strong>. വാങ്ങുന്നതിനോ വിൽക്കുന്നതിനോ മുമ്പ് എപ്പോഴും നിങ്ങളുടെ ബ്രോക്കറുടെ ആപ്പിൽ വില പരിശോധിക്കുക.</li>
+              <li>ഒരു ഡാഷ് <strong>“—”</strong> കണ്ടാൽ ആ വിവരം ലഭ്യമല്ല എന്നാണ് അർത്ഥം. ആപ്പ് ഒരിക്കലും സംഖ്യകൾ സ്വയം ഉണ്ടാക്കുന്നില്ല.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Login -->
+      <section class="chapter" id="login">
+        <div class="en">
+          <h2><span class="num">2</span> Logging in</h2>
+          <ol class="steps">
+            <li>Open the app in your browser.</li>
+            <li>Enter your <strong>Username</strong> and <strong>Password</strong>.</li>
+            <li>Click <span class="ui">Login to Dashboard</span>. (Pressing Enter does not log you in; click the button.)</li>
+          </ol>
+          <p>If you see “Invalid username or password”, check the spelling and try again. To leave, click <span class="ui">Logout</span> at the top right.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">2</span> ലോഗിൻ ചെയ്യൽ</h2>
+          <ol class="steps">
+            <li>ബ്രൗസറിൽ ആപ്പ് തുറക്കുക.</li>
+            <li>നിങ്ങളുടെ <strong>Username</strong>, <strong>Password</strong> എന്നിവ നൽകുക.</li>
+            <li><span class="ui">Login to Dashboard</span> ബട്ടൺ ക്ലിക്ക് ചെയ്യുക. (Enter കീ അമർത്തിയാൽ ലോഗിൻ ആകില്ല; ബട്ടൺ തന്നെ ക്ലിക്ക് ചെയ്യുക.)</li>
+          </ol>
+          <p>“Invalid username or password” എന്ന് കണ്ടാൽ അക്ഷരങ്ങൾ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക. പുറത്തുകടക്കാൻ മുകളിൽ വലതുവശത്തുള്ള <span class="ui">Logout</span> ക്ലിക്ക് ചെയ്യുക.</p>
+        </div>
+        <figure><a href="/guide/img/01-login.png" target="_blank"><img src="/guide/img/01-login.png" alt="Login screen" loading="lazy"></a></figure>
+      </section>
+
+      <!-- 3. Screen at a glance -->
+      <section class="chapter" id="screen">
+        <div class="en">
+          <h2><span class="num">3</span> The screen at a glance</h2>
+          <p>After logging in you see the <span class="ui">Share Analyzer</span>. Your watchlists are on the left, and the selected share's details are on the right.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">3</span> സ്ക്രീൻ ഒറ്റനോട്ടത്തിൽ</h2>
+          <p>ലോഗിൻ ചെയ്താൽ <span class="ui">Share Analyzer</span> സ്ക്രീൻ കാണാം. ഇടതുവശത്ത് നിങ്ങളുടെ വാച്ച്‌ലിസ്റ്റുകളും, വലതുവശത്ത് തിരഞ്ഞെടുത്ത ഷെയറിന്റെ വിവരങ്ങളും ഉണ്ടാകും.</p>
+        </div>
+        <figure><a href="/guide/img/02-overview.png" target="_blank"><img src="/guide/img/02-overview.png" alt="Main screen" loading="lazy"></a></figure>
+        <div class="en">
+          <h3>The top bar</h3>
+          <figure><img src="/guide/img/03-topbar.png" alt="Top bar" loading="lazy"></figure>
+          <ul>
+            <li><span class="ui">Share Analyzer</span> and <span class="ui">Watchlists Hub</span> switch between the two main screens.</li>
+            <li>The moving strip shows <strong>market indices</strong> (NIFTY 50, SENSEX, NIFTY BANK, NASDAQ, S&amp;P 500) with today's change. It updates every 5 minutes.</li>
+            <li>The <strong>market status</strong> pill (for example <span class="pill p-red">● NSE Closed</span>) is for the exchange of the share you are viewing: NSE is open 9:15 am–3:30 pm IST, US markets 9:30 am–4:00 pm New York time, Monday to Friday. <em>It does not know about market holidays.</em></li>
+            <li><span class="ui">📘 User Guide</span> opens quick tips and a link to this guide. <span class="ui">Logout</span> signs you out.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>മുകളിലെ ബാർ</h3>
+          <figure><img src="/guide/img/03-topbar.png" alt="മുകളിലെ ബാർ" loading="lazy"></figure>
+          <ul>
+            <li><span class="ui">Share Analyzer</span>, <span class="ui">Watchlists Hub</span> എന്നിവ രണ്ട് പ്രധാന സ്ക്രീനുകൾക്കിടയിൽ മാറാൻ ഉപയോഗിക്കാം.</li>
+            <li>നീങ്ങുന്ന വരിയിൽ <strong>മാർക്കറ്റ് സൂചികകൾ</strong> (NIFTY 50, SENSEX, NIFTY BANK, NASDAQ, S&amp;P 500) ഇന്നത്തെ മാറ്റത്തോടൊപ്പം കാണാം. ഓരോ 5 മിനിറ്റിലും ഇത് പുതുക്കും.</li>
+            <li><strong>മാർക്കറ്റ് സ്റ്റാറ്റസ്</strong> (ഉദാ: <span class="pill p-red">● NSE Closed</span>) നിങ്ങൾ നോക്കുന്ന ഷെയറിന്റെ എക്സ്ചേഞ്ചിനെക്കുറിച്ചുള്ളതാണ്: NSE രാവിലെ 9:15 മുതൽ ഉച്ചകഴിഞ്ഞ് 3:30 വരെ (IST), US മാർക്കറ്റ് ന്യൂയോർക്ക് സമയം 9:30 മുതൽ 4:00 വരെ, തിങ്കൾ മുതൽ വെള്ളി വരെ. <em>മാർക്കറ്റ് അവധി ദിവസങ്ങൾ ഇത് കണക്കിലെടുക്കുന്നില്ല.</em></li>
+            <li><span class="ui">📘 User Guide</span> ക്ലിക്ക് ചെയ്താൽ പെട്ടെന്നുള്ള നിർദ്ദേശങ്ങളും ഈ ഗൈഡിലേക്കുള്ള ലിങ്കും കാണാം. <span class="ui">Logout</span> ലോഗൗട്ട് ചെയ്യാനാണ്.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. Watchlists -->
+      <section class="chapter" id="watchlists">
+        <div class="en">
+          <h2><span class="num">4</span> Watchlists</h2>
+          <p>A watchlist is your own list of shares to follow. You can have several, for example “Long-term” and “To buy on dips”.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">4</span> വാച്ച്‌ലിസ്റ്റുകൾ</h2>
+          <p>നിങ്ങൾ പിന്തുടരാൻ ആഗ്രഹിക്കുന്ന ഷെയറുകളുടെ സ്വന്തം ലിസ്റ്റാണ് വാച്ച്‌ലിസ്റ്റ്. ഒന്നിലധികം ലിസ്റ്റുകൾ ഉണ്ടാക്കാം, ഉദാഹരണത്തിന് “ദീർഘകാലം”, “വില കുറയുമ്പോൾ വാങ്ങാൻ”.</p>
+        </div>
+        <figure><a href="/guide/img/04-sidebar.png" target="_blank"><img class="narrow" src="/guide/img/04-sidebar.png" alt="Watchlist sidebar" loading="lazy"></a></figure>
+        <div class="en">
+          <h3>Using a watchlist</h3>
+          <ul>
+            <li>Choose a list from the drop-down under <strong>MY WATCHLISTS</strong>. After reloading the page, the first list is selected again.</li>
+            <li>Click any share in the list to open it. The <strong>×</strong> next to the price removes it from the list.</li>
+            <li><span class="ui">All</span>, <span class="ui">🇮🇳 India</span> and <span class="ui">🌐 Global</span> filter the list.</li>
+            <li>Each share shows its last price and today's change (green = up, red = down). “—” means the price hasn't loaded yet. Prices refresh about every minute.</li>
+          </ul>
+          <h3>Trade-plan badges</h3>
+          <p>If you have saved a trade plan for a share (see <a href="#plan">section 9</a>), a badge tells you where its price is now:</p>
+          <div class="table-wrap"><table>
+            <tr><td><span class="pill p-red">⛔ Stop-loss hit</span></td><td>Price is at or below your stop-loss.</td></tr>
+            <tr><td><span class="pill p-green">🎯 Sell zone</span></td><td>Price has reached your target sell price.</td></tr>
+            <tr><td><span class="pill p-indigo">🛒 Buy zone</span></td><td>Price has fallen to your next target buy price.</td></tr>
+            <tr><td><span class="pill p-amber">🎯 Plan</span></td><td>A plan is saved and the price is between your levels.</td></tr>
+          </table></div>
+          <h3>Creating, renaming and deleting</h3>
+          <ul>
+            <li><span class="ui">+ New Watchlist</span> opens a form. Type a name and click <span class="ui">Create &amp; Switch</span>. <strong>Note:</strong> the share you are viewing is added to the new list automatically. You can remove it with ×.</li>
+            <li>✏️ renames the current list. 🗑️ deletes it. The default list (“Main Growth Watchlist”) cannot be deleted.</li>
+          </ul>
+          <h3>Adding a share that isn't listed</h3>
+          <p>Click the small <span class="ui">+</span> next to the list name. Type the exact ticker symbol and click <span class="ui">Add to Active Watchlist</span>. The app checks the symbol against live data before adding it.</p>
+          <ul>
+            <li>For NSE shares you can type just the symbol (e.g. <code>SBIN</code>) with <strong>India</strong> selected; the app adds <code>.NS</code>. For BSE, type <code>.BO</code> yourself (e.g. <code>SBIN.BO</code>).</li>
+            <li>For US shares choose <strong>Global</strong> and type the symbol (e.g. <code>GOOGL</code>).</li>
+            <li>If you see “No market data found”, the symbol is wrong or the company is no longer listed.</li>
+          </ul>
+          <figure><img class="narrow" src="/guide/img/20-addticker.png" alt="Add share ticker form" loading="lazy"></figure>
+          <p>The <strong>Quick Add Popular Shares</strong> buttons at the bottom of the sidebar add a well-known share to the current list in one click.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>വാച്ച്‌ലിസ്റ്റ് ഉപയോഗിക്കൽ</h3>
+          <ul>
+            <li><strong>MY WATCHLISTS</strong>-ന് താഴെയുള്ള ഡ്രോപ്പ്-ഡൗണിൽ നിന്ന് ഒരു ലിസ്റ്റ് തിരഞ്ഞെടുക്കുക. പേജ് റീലോഡ് ചെയ്താൽ ആദ്യത്തെ ലിസ്റ്റ് വീണ്ടും തിരഞ്ഞെടുക്കപ്പെടും.</li>
+            <li>ലിസ്റ്റിലെ ഏതെങ്കിലും ഷെയറിൽ ക്ലിക്ക് ചെയ്താൽ അത് തുറക്കും. വിലയ്ക്കരികിലുള്ള <strong>×</strong> ആ ഷെയറിനെ ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യും.</li>
+            <li><span class="ui">All</span>, <span class="ui">🇮🇳 India</span>, <span class="ui">🌐 Global</span> എന്നിവ ലിസ്റ്റ് ഫിൽട്ടർ ചെയ്യാനാണ്.</li>
+            <li>ഓരോ ഷെയറിനും അവസാന വിലയും ഇന്നത്തെ മാറ്റവും കാണാം (പച്ച = കൂടി, ചുവപ്പ് = കുറഞ്ഞു). “—” എന്നാൽ വില ഇതുവരെ ലോഡ് ആയിട്ടില്ല. ഏകദേശം ഓരോ മിനിറ്റിലും വില പുതുക്കും.</li>
+          </ul>
+          <h3>ട്രേഡ് പ്ലാൻ ബാഡ്ജുകൾ</h3>
+          <p>ഒരു ഷെയറിന് ട്രേഡ് പ്ലാൻ സേവ് ചെയ്തിട്ടുണ്ടെങ്കിൽ (<a href="#plan">വിഭാഗം 9</a> കാണുക), ഇപ്പോഴത്തെ വില എവിടെയാണെന്ന് ഒരു ബാഡ്ജ് കാണിക്കും:</p>
+          <div class="table-wrap"><table>
+            <tr><td><span class="pill p-red">⛔ Stop-loss hit</span></td><td>വില നിങ്ങളുടെ സ്റ്റോപ്പ്-ലോസിലോ അതിൽ താഴെയോ ആണ്.</td></tr>
+            <tr><td><span class="pill p-green">🎯 Sell zone</span></td><td>വില നിങ്ങളുടെ വിൽപ്പന ലക്ഷ്യവിലയിൽ എത്തി.</td></tr>
+            <tr><td><span class="pill p-indigo">🛒 Buy zone</span></td><td>വില നിങ്ങളുടെ അടുത്ത വാങ്ങൽ ലക്ഷ്യവിലയിലേക്ക് താഴ്ന്നു.</td></tr>
+            <tr><td><span class="pill p-amber">🎯 Plan</span></td><td>പ്ലാൻ സേവ് ചെയ്തിട്ടുണ്ട്; വില നിങ്ങളുടെ ലക്ഷ്യവിലകൾക്കിടയിലാണ്.</td></tr>
+          </table></div>
+          <h3>ലിസ്റ്റ് ഉണ്ടാക്കൽ, പേര് മാറ്റൽ, ഡിലീറ്റ് ചെയ്യൽ</h3>
+          <ul>
+            <li><span class="ui">+ New Watchlist</span> ക്ലിക്ക് ചെയ്ത് പേര് നൽകി <span class="ui">Create &amp; Switch</span> അമർത്തുക. <strong>ശ്രദ്ധിക്കുക:</strong> ഇപ്പോൾ നിങ്ങൾ നോക്കുന്ന ഷെയർ പുതിയ ലിസ്റ്റിലേക്ക് തനിയെ ചേർക്കപ്പെടും. വേണ്ടെങ്കിൽ × ഉപയോഗിച്ച് നീക്കം ചെയ്യാം.</li>
+            <li>✏️ ലിസ്റ്റിന്റെ പേര് മാറ്റാനും 🗑️ ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യാനുമാണ്. ഡിഫോൾട്ട് ലിസ്റ്റ് (“Main Growth Watchlist”) ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല.</li>
+          </ul>
+          <h3>ലിസ്റ്റിൽ ഇല്ലാത്ത ഷെയർ ചേർക്കൽ</h3>
+          <p>ലിസ്റ്റിന്റെ പേരിനരികിലുള്ള ചെറിയ <span class="ui">+</span> ക്ലിക്ക് ചെയ്യുക. കൃത്യമായ ടിക്കർ സിംബൽ ടൈപ്പ് ചെയ്ത് <span class="ui">Add to Active Watchlist</span> അമർത്തുക. ചേർക്കുന്നതിന് മുമ്പ് ആപ്പ് ആ സിംബൽ ലൈവ് ഡാറ്റയുമായി പരിശോധിക്കും.</p>
+          <ul>
+            <li>NSE ഷെയറുകൾക്ക് <strong>India</strong> തിരഞ്ഞെടുത്ത് സിംബൽ മാത്രം (ഉദാ: <code>SBIN</code>) ടൈപ്പ് ചെയ്താൽ മതി; ആപ്പ് <code>.NS</code> ചേർക്കും. BSE ആണെങ്കിൽ <code>.BO</code> സ്വയം ചേർക്കുക (ഉദാ: <code>SBIN.BO</code>).</li>
+            <li>US ഷെയറുകൾക്ക് <strong>Global</strong> തിരഞ്ഞെടുത്ത് സിംബൽ ടൈപ്പ് ചെയ്യുക (ഉദാ: <code>GOOGL</code>).</li>
+            <li>“No market data found” എന്ന് കണ്ടാൽ സിംബൽ തെറ്റാണ്, അല്ലെങ്കിൽ ആ കമ്പനി ഇപ്പോൾ ലിസ്റ്റ് ചെയ്തിട്ടില്ല.</li>
+          </ul>
+          <figure><img class="narrow" src="/guide/img/20-addticker.png" alt="ഷെയർ ചേർക്കാനുള്ള ഫോം" loading="lazy"></figure>
+          <p>സൈഡ്ബാറിന്റെ താഴെയുള്ള <strong>Quick Add Popular Shares</strong> ബട്ടണുകൾ ഒറ്റ ക്ലിക്കിൽ പ്രശസ്ത ഷെയറുകൾ നിലവിലെ ലിസ്റ്റിലേക്ക് ചേർക്കും.</p>
+        </div>
+      </section>
+
+      <!-- 5. Search -->
+      <section class="chapter" id="search">
+        <div class="en">
+          <h2><span class="num">5</span> Finding a share</h2>
+          <p>Type part of a company name, symbol or sector in the search box at the top (for example “Reliance” or “TCS”). Click a result to open that share.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">5</span> ഷെയർ കണ്ടെത്തൽ</h2>
+          <p>മുകളിലെ സെർച്ച് ബോക്സിൽ കമ്പനിയുടെ പേര്, സിംബൽ അല്ലെങ്കിൽ സെക്ടറിന്റെ ഒരു ഭാഗം ടൈപ്പ് ചെയ്യുക (ഉദാ: “Reliance”, “TCS”). ഫലത്തിൽ ക്ലിക്ക് ചെയ്താൽ ആ ഷെയർ തുറക്കും.</p>
+        </div>
+        <figure><a href="/guide/img/05-search.png" target="_blank"><img src="/guide/img/05-search.png" alt="Search results" loading="lazy"></a></figure>
+        <div class="en">
+          <ul>
+            <li>The <strong>star</strong> ☆/★ adds or removes the share from your current watchlist without opening it.</li>
+            <li>Search only knows the built-in shares and the ones you have added before <em>in this browser</em>. If your share isn't found, click <span class="ui">+ Look up "…" ticker</span> and add it by its symbol (see section 4).</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <ul>
+            <li><strong>നക്ഷത്രം</strong> ☆/★ ഷെയർ തുറക്കാതെ തന്നെ നിലവിലെ വാച്ച്‌ലിസ്റ്റിലേക്ക് ചേർക്കാനോ നീക്കം ചെയ്യാനോ സഹായിക്കും.</li>
+            <li>ആപ്പിൽ നേരത്തെ ഉള്ള ഷെയറുകളും, <em>ഈ ബ്രൗസറിൽ</em> നിങ്ങൾ മുമ്പ് ചേർത്തവയും മാത്രമേ സെർച്ചിൽ കാണൂ. നിങ്ങളുടെ ഷെയർ കിട്ടിയില്ലെങ്കിൽ <span class="ui">+ Look up "…" ticker</span> ക്ലിക്ക് ചെയ്ത് സിംബൽ ഉപയോഗിച്ച് ചേർക്കുക (വിഭാഗം 4 കാണുക).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6. Header -->
+      <section class="chapter" id="header">
+        <div class="en">
+          <h2><span class="num">6</span> Share price and buttons</h2>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">6</span> ഷെയർ വിലയും ബട്ടണുകളും</h2>
+        </div>
+        <figure><a href="/guide/img/06-company.png" target="_blank"><img src="/guide/img/06-company.png" alt="Share header" loading="lazy"></a></figure>
+        <div class="en">
+          <ul>
+            <li>The top card shows the company name, symbol, exchange and sector, the <strong>current price</strong> and today's change in rupees and percent.</li>
+            <li>“Last quote (may be delayed) · fetched HH:MM” tells you when the price was last updated. It refreshes about every minute while the page is open.</li>
+            <li><span class="ui">Analysis Report</span> opens a full printable report (<a href="#report">section 12</a>).</li>
+            <li><span class="ui">Add to Watchlist +</span> opens a small window where you tick the watchlists this share should be in, then click <span class="ui">Done</span>. It shows <span class="ui">Saved in Watchlist ✓</span> when the share is in your current list.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <ul>
+            <li>മുകളിലെ കാർഡിൽ കമ്പനിയുടെ പേര്, സിംബൽ, എക്സ്ചേഞ്ച്, സെക്ടർ, <strong>ഇപ്പോഴത്തെ വില</strong>, ഇന്നത്തെ മാറ്റം (രൂപയിലും ശതമാനത്തിലും) എന്നിവ കാണാം.</li>
+            <li>“Last quote (may be delayed) · fetched HH:MM” വില അവസാനമായി പുതുക്കിയ സമയം കാണിക്കുന്നു. പേജ് തുറന്നിരിക്കുമ്പോൾ ഏകദേശം ഓരോ മിനിറ്റിലും പുതുക്കും.</li>
+            <li><span class="ui">Analysis Report</span> പ്രിന്റ് ചെയ്യാവുന്ന പൂർണ്ണ റിപ്പോർട്ട് തുറക്കും (<a href="#report">വിഭാഗം 12</a>).</li>
+            <li><span class="ui">Add to Watchlist +</span> ക്ലിക്ക് ചെയ്താൽ ഒരു ചെറിയ വിൻഡോ തുറക്കും; ഈ ഷെയർ ഏതൊക്കെ ലിസ്റ്റുകളിൽ വേണമെന്ന് ടിക്ക് ചെയ്ത് <span class="ui">Done</span> അമർത്തുക. ഷെയർ നിലവിലെ ലിസ്റ്റിൽ ഉണ്ടെങ്കിൽ <span class="ui">Saved in Watchlist ✓</span> എന്ന് കാണിക്കും.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7. Performance & Outlook -->
+      <section class="chapter" id="performance">
+        <div class="en">
+          <h2><span class="num">7</span> Performance &amp; Outlook</h2>
+          <p>This card answers two questions: <strong>how has this share done in the past</strong>, and <strong>what does its recent price behaviour look like</strong>. It is based on daily closing prices, shown as “As of close” with a date.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">7</span> Performance &amp; Outlook</h2>
+          <p>ഈ കാർഡ് രണ്ട് ചോദ്യങ്ങൾക്ക് ഉത്തരം നൽകുന്നു: <strong>ഈ ഷെയർ മുൻകാലങ്ങളിൽ എങ്ങനെ പ്രകടനം നടത്തി</strong>, <strong>അടുത്തകാലത്തെ വിലയുടെ സ്വഭാവം എങ്ങനെയാണ്</strong>. ഇത് ദിവസേനയുള്ള ക്ലോസിംഗ് വിലകളെ അടിസ്ഥാനമാക്കിയുള്ളതാണ് (“As of close” എന്ന് തീയതിയോടെ കാണിക്കും).</p>
+        </div>
+        <figure><a href="/guide/img/07-performance.png" target="_blank"><img src="/guide/img/07-performance.png" alt="Performance and Outlook card" loading="lazy"></a></figure>
+        <div class="en">
+          <h3>Growth of ₹100 graph</h3>
+          <figure><img src="/guide/img/08-compare.png" alt="Growth of 100 graph" loading="lazy" class="narrow"></figure>
+          <p>Shows what ₹100 invested at the start of the period would be worth today in this share (<strong>solid purple line</strong>) compared with the market index (<strong>dashed grey line</strong>: NIFTY 50 for Indian shares, S&amp;P 500 for others). If the purple line ends above the grey one, the share did better than the market.</p>
+          <ul>
+            <li>Choose the period with <span class="ui">1M</span> <span class="ui">6M</span> <span class="ui">1Y</span> <span class="ui">3Y</span> <span class="ui">5Y</span>. Your choice is remembered.</li>
+            <li><span class="ui">Log scale</span> makes equal percentage moves look the same height. It switches on by itself when a share has grown many times over, so the early years are not squashed flat. You can tick or untick it.</li>
+            <li>Point at the line to see the value on any date.</li>
+          </ul>
+          <h3>Returns table</h3>
+          <p>Shows the share's % gain or loss over 1 week (1W) up to 5 years (5Y), the index's return over the same periods, and <strong>vs index (pts)</strong>: the difference between the two. Very large numbers are shortened (e.g. +20.6k% = +20,600%); point at a number to see the exact value. “—” means the share hasn't been listed that long.</p>
+          <h3>Summary boxes</h3>
+          <ul>
+            <li><strong>3Y / 5Y CAGR</strong>: the average yearly growth over 3 or 5 years.</li>
+            <li><strong>Max drawdown (1Y)</strong>: the biggest fall from a high point to a later low in the last year. It shows how painful the worst dip was.</li>
+            <li><strong>Best / Worst month</strong> and <strong>Positive months</strong>: from the last 36 months.</li>
+          </ul>
+          <h3>Outlook</h3>
+          <ul>
+            <li><strong>Score out of 100</strong> with the label <span class="pill p-green">Bullish</span> (60 or more), <span class="pill p-amber">Neutral</span> or <span class="pill p-red">Bearish</span> (below 40). It is calculated from 7 price-trend checks, shown as bars with points. Point at a bar to see why. <strong>It is not a recommendation to buy or sell.</strong></li>
+            <li><strong>30-day likely price range</strong>: based on how much the price has moved in the past year. The darker band is where about 2 out of 3 similar 30-day periods ended; the lighter band about 9 out of 10. News or results can push the price outside it. <strong>It is not a forecast.</strong></li>
+            <li><strong>Backtest sentence</strong>: tests a simple rule (“hold only while the price is above its 50-day average”) over the past 5 years and compares it with simply holding the share. It tells you plainly if the rule did worse.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>Growth of ₹100 ഗ്രാഫ്</h3>
+          <figure><img src="/guide/img/08-compare.png" alt="Growth of 100 ഗ്രാഫ്" loading="lazy" class="narrow"></figure>
+          <p>കാലയളവിന്റെ തുടക്കത്തിൽ ₹100 നിക്ഷേപിച്ചിരുന്നെങ്കിൽ ഇന്ന് അതിന് എത്ര മൂല്യം ഉണ്ടാകുമായിരുന്നു എന്ന് ഈ ഗ്രാഫ് കാണിക്കുന്നു: ഈ ഷെയറിൽ (<strong>പർപ്പിൾ നിറത്തിലുള്ള വര</strong>), മാർക്കറ്റ് സൂചികയിൽ (<strong>ചാരനിറത്തിലുള്ള ഇടവിട്ട വര</strong>: ഇന്ത്യൻ ഷെയറുകൾക്ക് NIFTY 50, മറ്റുള്ളവയ്ക്ക് S&amp;P 500). പർപ്പിൾ വര ചാരനിറ വരയ്ക്ക് മുകളിലാണ് അവസാനിക്കുന്നതെങ്കിൽ, ഷെയർ മാർക്കറ്റിനേക്കാൾ നന്നായി പ്രകടനം നടത്തി.</p>
+          <ul>
+            <li><span class="ui">1M</span> <span class="ui">6M</span> <span class="ui">1Y</span> <span class="ui">3Y</span> <span class="ui">5Y</span> എന്നിവ ഉപയോഗിച്ച് കാലയളവ് തിരഞ്ഞെടുക്കാം. നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ് ഓർത്തുവയ്ക്കും.</li>
+            <li><span class="ui">Log scale</span> ഓണാക്കിയാൽ ഒരേ ശതമാനം മാറ്റങ്ങൾ ഒരേ ഉയരത്തിൽ കാണാം. ഒരു ഷെയർ പലമടങ്ങ് വളർന്നിട്ടുണ്ടെങ്കിൽ ഇത് തനിയെ ഓണാകും, അതുവഴി ആദ്യ വർഷങ്ങൾ പരന്നുപോകില്ല. നിങ്ങൾക്ക് ഇത് ടിക്ക് ചെയ്യുകയോ മാറ്റുകയോ ചെയ്യാം.</li>
+            <li>വരയിൽ മൗസ് വച്ചാൽ ഏത് തീയതിയിലെയും മൂല്യം കാണാം.</li>
+          </ul>
+          <h3>റിട്ടേൺ പട്ടിക</h3>
+          <p>1 ആഴ്ച (1W) മുതൽ 5 വർഷം (5Y) വരെയുള്ള ഷെയറിന്റെ ലാഭ/നഷ്ട ശതമാനം, അതേ കാലയളവിലെ സൂചികയുടെ റിട്ടേൺ, ഇവ തമ്മിലുള്ള വ്യത്യാസം (<strong>vs index (pts)</strong>) എന്നിവ കാണാം. വളരെ വലിയ സംഖ്യകൾ ചുരുക്കി കാണിക്കും (ഉദാ: +20.6k% = +20,600%); കൃത്യമായ മൂല്യം കാണാൻ സംഖ്യയിൽ മൗസ് വയ്ക്കുക. “—” എന്നാൽ ഷെയർ അത്രയും കാലം ലിസ്റ്റ് ചെയ്തിട്ടില്ല.</p>
+          <h3>സംഗ്രഹ ബോക്സുകൾ</h3>
+          <ul>
+            <li><strong>3Y / 5Y CAGR</strong>: 3 അല്ലെങ്കിൽ 5 വർഷത്തെ ശരാശരി വാർഷിക വളർച്ച.</li>
+            <li><strong>Max drawdown (1Y)</strong>: കഴിഞ്ഞ ഒരു വർഷത്തിൽ ഉയർന്ന നിലയിൽ നിന്ന് പിന്നീടുണ്ടായ ഏറ്റവും വലിയ ഇടിവ്. ഏറ്റവും മോശം ഇടിവ് എത്ര വലുതായിരുന്നു എന്ന് ഇത് കാണിക്കുന്നു.</li>
+            <li><strong>Best / Worst month</strong>, <strong>Positive months</strong>: കഴിഞ്ഞ 36 മാസങ്ങളിൽ നിന്ന് കണക്കാക്കിയത്.</li>
+          </ul>
+          <h3>Outlook</h3>
+          <ul>
+            <li><strong>100-ൽ സ്കോർ</strong>, ഒപ്പം <span class="pill p-green">Bullish</span> (60-ഓ അതിൽ കൂടുതലോ), <span class="pill p-amber">Neutral</span>, <span class="pill p-red">Bearish</span> (40-ൽ താഴെ) എന്ന ലേബൽ. വിലയുടെ ട്രെൻഡ് സംബന്ധിച്ച 7 പരിശോധനകളിൽ നിന്നാണ് ഇത് കണക്കാക്കുന്നത്; ഓരോന്നും പോയിന്റുകളോടെ ബാറുകളായി കാണാം. കാരണം അറിയാൻ ബാറിൽ മൗസ് വയ്ക്കുക. <strong>ഇത് വാങ്ങാനോ വിൽക്കാനോ ഉള്ള ശുപാർശയല്ല.</strong></li>
+            <li><strong>30 ദിവസത്തെ സാധ്യതയുള്ള വില പരിധി</strong>: കഴിഞ്ഞ ഒരു വർഷത്തിൽ വില എത്രത്തോളം മാറി എന്നതിനെ അടിസ്ഥാനമാക്കിയുള്ളത്. ഇരുണ്ട ഭാഗം: സമാനമായ 30 ദിവസ കാലയളവുകളിൽ ഏകദേശം 3-ൽ 2 എണ്ണം അവസാനിച്ച പരിധി; ഇളം ഭാഗം: ഏകദേശം 10-ൽ 9 എണ്ണം. വാർത്തകളോ കമ്പനി ഫലങ്ങളോ വിലയെ ഈ പരിധിക്ക് പുറത്തേക്ക് കൊണ്ടുപോയേക്കാം. <strong>ഇതൊരു പ്രവചനമല്ല.</strong></li>
+            <li><strong>ബാക്ക്ടെസ്റ്റ് വാചകം</strong>: “വില 50 ദിവസത്തെ ശരാശരിക്ക് മുകളിലുള്ളപ്പോൾ മാത്രം കൈവശം വയ്ക്കുക” എന്ന ലളിതമായ നിയമം കഴിഞ്ഞ 5 വർഷം പരീക്ഷിച്ച്, ഷെയർ വെറുതെ കൈവശം വച്ചിരുന്നെങ്കിൽ കിട്ടുമായിരുന്നതുമായി താരതമ്യം ചെയ്യുന്നു. നിയമം മോശമായിരുന്നെങ്കിൽ അത് വ്യക്തമായി പറയും.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 8. AI -->
+      <section class="chapter" id="ai">
+        <div class="en">
+          <h2><span class="num">8</span> AI explanation</h2>
+          <p>Below the Performance &amp; Outlook card, <span class="ui">✨ Explain in plain English (AI)</span> asks Claude, an AI assistant, to explain this share's numbers in simple words: recent performance, what the indicators say, the likely range, company figures and risks to watch.</p>
+          <ul>
+            <li>If you have saved a trade plan, tick <span class="ui">Include my trade plan</span> to get comments on your levels too.</li>
+            <li>It can take up to 30 seconds. The AI only explains the app's real numbers and does not tell you to buy or sell.</li>
+            <li>If you see “AI explanation isn't set up yet”, the person who runs the app has not switched this feature on.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">8</span> AI വിശദീകരണം</h2>
+          <p>Performance &amp; Outlook കാർഡിന് താഴെയുള്ള <span class="ui">✨ Explain in plain English (AI)</span> ക്ലിക്ക് ചെയ്താൽ, Claude എന്ന AI അസിസ്റ്റന്റ് ഈ ഷെയറിന്റെ കണക്കുകൾ ലളിതമായ ഭാഷയിൽ വിശദീകരിക്കും: അടുത്തകാലത്തെ പ്രകടനം, സൂചകങ്ങൾ എന്ത് പറയുന്നു, സാധ്യതയുള്ള വില പരിധി, കമ്പനി കണക്കുകൾ, ശ്രദ്ധിക്കേണ്ട റിസ്കുകൾ. (വിശദീകരണം ഇംഗ്ലീഷിലാണ് ലഭിക്കുക.)</p>
+          <ul>
+            <li>ട്രേഡ് പ്ലാൻ സേവ് ചെയ്തിട്ടുണ്ടെങ്കിൽ, നിങ്ങളുടെ ലക്ഷ്യവിലകളെക്കുറിച്ചുള്ള അഭിപ്രായവും ലഭിക്കാൻ <span class="ui">Include my trade plan</span> ടിക്ക് ചെയ്യുക.</li>
+            <li>ഇതിന് 30 സെക്കൻഡ് വരെ എടുത്തേക്കാം. ആപ്പിലെ യഥാർത്ഥ കണക്കുകൾ മാത്രമേ AI വിശദീകരിക്കൂ; വാങ്ങാനോ വിൽക്കാനോ നിർദ്ദേശിക്കില്ല.</li>
+            <li>“AI explanation isn't set up yet” എന്ന് കണ്ടാൽ, ആപ്പ് നടത്തുന്നയാൾ ഈ സൗകര്യം ഇതുവരെ ഓണാക്കിയിട്ടില്ല.</li>
+          </ul>
+        </div>
+        <figure><img src="/guide/img/14-ai.png" alt="AI explanation button" loading="lazy"></figure>
+      </section>
+
+      <!-- 9. Trade plan -->
+      <section class="chapter" id="plan">
+        <div class="en">
+          <h2><span class="num">9</span> My Trade Plan</h2>
+          <p>Write down your plan for this share <strong>before</strong> emotions take over. The app then tracks the live price against your levels.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">9</span> My Trade Plan</h2>
+          <p>വികാരങ്ങൾ തീരുമാനങ്ങളെ സ്വാധീനിക്കുന്നതിന് <strong>മുമ്പേ</strong> ഈ ഷെയറിനുള്ള പ്ലാൻ എഴുതി വയ്ക്കുക. തുടർന്ന് ആപ്പ് ലൈവ് വില നിങ്ങളുടെ ലക്ഷ്യവിലകളുമായി താരതമ്യം ചെയ്തുകൊണ്ടിരിക്കും.</p>
+        </div>
+        <figure><a href="/guide/img/09-tradeplan.png" target="_blank"><img src="/guide/img/09-tradeplan.png" alt="My Trade Plan card" loading="lazy"></a><figcaption class="en">Example plan for illustration only.</figcaption><figcaption class="ml" lang="ml">ഉദാഹരണത്തിനു വേണ്ടി മാത്രമുള്ള പ്ലാൻ.</figcaption></figure>
+        <div class="en">
+          <h3>The fields</h3>
+          <div class="table-wrap"><table>
+            <tr><th>Field</th><th>What to enter</th></tr>
+            <tr><td><strong>Purchased Price</strong></td><td>The price you paid per share (your average price if you bought more than once).</td></tr>
+            <tr><td><strong>Quantity (optional)</strong></td><td>How many shares you hold. Needed for amounts in rupees and for charges &amp; tax.</td></tr>
+            <tr><td><strong>Target Sell Price</strong></td><td>The price at which you plan to sell and take profit.</td></tr>
+            <tr><td><strong>Next Target Buy Price</strong></td><td>A lower price at which you would buy more.</td></tr>
+            <tr><td><strong>Stop-loss</strong></td><td>The price at which you will sell to stop a bigger loss. It should be below your purchase price.</td></tr>
+            <tr><td><strong>Notes</strong></td><td>Anything to remember, e.g. “Buy 10 more if it dips after results”.</td></tr>
+          </table></div>
+          <p>Click <span class="ui">Save Plan</span> to store it. <span class="ui">Clear Plan</span> deletes the saved plan for this share. The numbers below the form update as you type, but <strong>watchlist badges and alerts only use the saved plan</strong>, so remember to save.</p>
+          <h3>What the boxes tell you</h3>
+          <ul>
+            <li><strong>Gain / Loss Now</strong>: your profit or loss at today's price, before charges.</li>
+            <li><strong>To Sell Target / To Next Buy Target / To Stop-loss</strong>: how far (in %) the price must move to reach each level, and the profit or loss at that level.</li>
+            <li><strong>Risk : Reward</strong>: how much you could gain for each rupee you risk. <span class="pill p-green">Good</span> 2 or more, <span class="pill p-amber">Okay</span> 1–2, <span class="pill p-red">Poor</span> below 1. For example 1 : 2 means risking ₹120 to make ₹240.</li>
+            <li>The <strong>price line</strong> shows your stop-loss, next buy, purchase and sell levels with today's price (“Now”) marked on it.</li>
+          </ul>
+          <h3>Status label (top right)</h3>
+          <div class="table-wrap"><table>
+            <tr><td><span class="pill p-red">⛔ Stop-loss hit</span></td><td>Price is at or below your stop-loss. A red warning bar also appears.</td></tr>
+            <tr><td><span class="pill p-green">🎯 Sell target reached</span></td><td>Price is at or above your target sell price.</td></tr>
+            <tr><td><span class="pill p-indigo">🛒 In buy zone</span></td><td>Price is at or below your next target buy price.</td></tr>
+            <tr><td><span class="pill p-amber">⏳ Waiting for target</span></td><td>Price is between your levels.</td></tr>
+            <tr><td><span class="pill p-grey">No targets set</span></td><td>Nothing entered yet.</td></tr>
+          </table></div>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>ഫീൽഡുകൾ</h3>
+          <div class="table-wrap"><table>
+            <tr><th>ഫീൽഡ്</th><th>എന്ത് നൽകണം</th></tr>
+            <tr><td><strong>Purchased Price</strong></td><td>ഒരു ഷെയറിന് നിങ്ങൾ നൽകിയ വില (ഒന്നിലധികം തവണ വാങ്ങിയെങ്കിൽ ശരാശരി വില).</td></tr>
+            <tr><td><strong>Quantity (optional)</strong></td><td>നിങ്ങളുടെ കൈവശമുള്ള ഷെയറുകളുടെ എണ്ണം. രൂപയിലുള്ള തുകകൾക്കും ചാർജ്, നികുതി കണക്കുകൾക്കും ഇത് ആവശ്യമാണ്.</td></tr>
+            <tr><td><strong>Target Sell Price</strong></td><td>ലാഭമെടുത്ത് വിൽക്കാൻ ഉദ്ദേശിക്കുന്ന വില.</td></tr>
+            <tr><td><strong>Next Target Buy Price</strong></td><td>കൂടുതൽ ഷെയറുകൾ വാങ്ങാൻ ഉദ്ദേശിക്കുന്ന താഴ്ന്ന വില.</td></tr>
+            <tr><td><strong>Stop-loss</strong></td><td>കൂടുതൽ വലിയ നഷ്ടം ഒഴിവാക്കാൻ വിൽക്കുന്ന വില. ഇത് നിങ്ങൾ വാങ്ങിയ വിലയേക്കാൾ താഴെയായിരിക്കണം.</td></tr>
+            <tr><td><strong>Notes</strong></td><td>ഓർത്തിരിക്കേണ്ട കാര്യങ്ങൾ, ഉദാ: “ഫലപ്രഖ്യാപനത്തിന് ശേഷം വില കുറഞ്ഞാൽ 10 എണ്ണം കൂടി വാങ്ങുക”.</td></tr>
+          </table></div>
+          <p>സൂക്ഷിക്കാൻ <span class="ui">Save Plan</span> ക്ലിക്ക് ചെയ്യുക. <span class="ui">Clear Plan</span> ഈ ഷെയറിനായി സേവ് ചെയ്ത പ്ലാൻ ഡിലീറ്റ് ചെയ്യും. ഫോമിന് താഴെയുള്ള സംഖ്യകൾ ടൈപ്പ് ചെയ്യുമ്പോൾ തന്നെ മാറും, പക്ഷേ <strong>വാച്ച്‌ലിസ്റ്റ് ബാഡ്ജുകളും അലേർട്ടുകളും സേവ് ചെയ്ത പ്ലാൻ മാത്രമേ ഉപയോഗിക്കൂ</strong>; അതിനാൽ സേവ് ചെയ്യാൻ മറക്കരുത്.</p>
+          <h3>ബോക്സുകൾ എന്ത് പറയുന്നു</h3>
+          <ul>
+            <li><strong>Gain / Loss Now</strong>: ഇന്നത്തെ വിലയിൽ നിങ്ങളുടെ ലാഭം അല്ലെങ്കിൽ നഷ്ടം (ചാർജുകൾ കുറയ്ക്കുന്നതിന് മുമ്പ്).</li>
+            <li><strong>To Sell Target / To Next Buy Target / To Stop-loss</strong>: ഓരോ ലക്ഷ്യവിലയിലും എത്താൻ വില എത്ര ശതമാനം മാറണം, ആ വിലയിൽ ലാഭമോ നഷ്ടമോ എത്ര.</li>
+            <li><strong>Risk : Reward</strong>: റിസ്ക് ചെയ്യുന്ന ഓരോ രൂപയ്ക്കും എത്ര നേടാം. <span class="pill p-green">Good</span> 2-ഓ അതിൽ കൂടുതലോ, <span class="pill p-amber">Okay</span> 1–2, <span class="pill p-red">Poor</span> 1-ൽ താഴെ. ഉദാഹരണത്തിന് 1 : 2 എന്നാൽ ₹240 നേടാൻ ₹120 റിസ്ക് ചെയ്യുന്നു.</li>
+            <li><strong>വില രേഖ</strong> നിങ്ങളുടെ സ്റ്റോപ്പ്-ലോസ്, അടുത്ത വാങ്ങൽ, വാങ്ങിയ വില, വിൽപ്പന വില എന്നിവയും ഇന്നത്തെ വിലയും (“Now”) ഒരുമിച്ച് കാണിക്കുന്നു.</li>
+          </ul>
+          <h3>സ്റ്റാറ്റസ് ലേബൽ (മുകളിൽ വലത്)</h3>
+          <div class="table-wrap"><table>
+            <tr><td><span class="pill p-red">⛔ Stop-loss hit</span></td><td>വില സ്റ്റോപ്പ്-ലോസിലോ അതിൽ താഴെയോ ആണ്. ഒരു ചുവന്ന മുന്നറിയിപ്പും കാണിക്കും.</td></tr>
+            <tr><td><span class="pill p-green">🎯 Sell target reached</span></td><td>വില വിൽപ്പന ലക്ഷ്യവിലയിലോ അതിന് മുകളിലോ ആണ്.</td></tr>
+            <tr><td><span class="pill p-indigo">🛒 In buy zone</span></td><td>വില അടുത്ത വാങ്ങൽ ലക്ഷ്യവിലയിലോ അതിൽ താഴെയോ ആണ്.</td></tr>
+            <tr><td><span class="pill p-amber">⏳ Waiting for target</span></td><td>വില നിങ്ങളുടെ ലക്ഷ്യവിലകൾക്കിടയിലാണ്.</td></tr>
+            <tr><td><span class="pill p-grey">No targets set</span></td><td>ഇതുവരെ ഒന്നും നൽകിയിട്ടില്ല.</td></tr>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- 10. Trader tools -->
+      <section class="chapter" id="tools">
+        <div class="en">
+          <h2><span class="num">10</span> Trader tools</h2>
+          <p>Open <span class="ui">Trader tools</span> at the bottom of the trade plan card. It has four tabs. They use the numbers from your trade plan above.</p>
+          <div class="warn"><p><strong>SEBI study (July 2024):</strong> about 7 in 10 individual intraday traders in the cash segment lost money in FY2022-23. Plan your risk before you trade.</p></div>
+          <h3>Position size: how many shares to buy</h3>
+          <p>Enter your <strong>Trading capital</strong> (total money for trading) and <strong>Max risk per trade (%)</strong>, the most you are willing to lose on one trade, often 1–2%. Using your next buy price and stop-loss, the app shows the <strong>Max shares</strong> to buy and the <strong>Amount to invest</strong>, so that if the stop-loss is hit you lose no more than you chose.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">10</span> Trader tools</h2>
+          <p>ട്രേഡ് പ്ലാൻ കാർഡിന്റെ താഴെയുള്ള <span class="ui">Trader tools</span> തുറക്കുക. ഇതിൽ നാല് ടാബുകൾ ഉണ്ട്. മുകളിലെ ട്രേഡ് പ്ലാനിലെ സംഖ്യകളാണ് ഇവ ഉപയോഗിക്കുന്നത്.</p>
+          <div class="warn"><p><strong>SEBI പഠനം (ജൂലൈ 2024):</strong> 2022-23 സാമ്പത്തിക വർഷത്തിൽ ക്യാഷ് സെഗ്‌മെന്റിലെ ഇൻട്രാഡേ ട്രേഡർമാരിൽ ഏകദേശം 10-ൽ 7 പേർക്കും നഷ്ടം സംഭവിച്ചു. ട്രേഡ് ചെയ്യുന്നതിന് മുമ്പ് റിസ്ക് പ്ലാൻ ചെയ്യുക.</p></div>
+          <h3>Position size: എത്ര ഷെയറുകൾ വാങ്ങണം</h3>
+          <p><strong>Trading capital</strong> (ട്രേഡിംഗിനുള്ള ആകെ തുക), <strong>Max risk per trade (%)</strong> (ഒരു ട്രേഡിൽ പരമാവധി നഷ്ടപ്പെടുത്താൻ തയ്യാറുള്ള ശതമാനം, സാധാരണ 1–2%) എന്നിവ നൽകുക. നിങ്ങളുടെ അടുത്ത വാങ്ങൽ വിലയും സ്റ്റോപ്പ്-ലോസും ഉപയോഗിച്ച്, വാങ്ങാവുന്ന പരമാവധി ഷെയറുകളും (<strong>Max shares</strong>) നിക്ഷേപിക്കേണ്ട തുകയും (<strong>Amount to invest</strong>) ആപ്പ് കാണിക്കും. സ്റ്റോപ്പ്-ലോസ് എത്തിയാലും നിങ്ങൾ തീരുമാനിച്ചതിൽ കൂടുതൽ നഷ്ടം വരില്ല.</p>
+        </div>
+        <figure><a href="/guide/img/10-tool-size.png" target="_blank"><img src="/guide/img/10-tool-size.png" alt="Position size tool" loading="lazy"></a></figure>
+        <div class="en">
+          <h3>Average down: buying more at a lower price</h3>
+          <p>Enter how many more shares you would buy at your <strong>Next Target Buy Price</strong>. The app shows your <strong>New average cost</strong> and the <strong>New break-even</strong> price after charges.</p>
+          <div class="note"><p>Buying more of a falling share increases your risk. Only average down if your reason for owning the share still holds.</p></div>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>Average down: കുറഞ്ഞ വിലയ്ക്ക് കൂടുതൽ വാങ്ങൽ</h3>
+          <p><strong>Next Target Buy Price</strong>-ൽ എത്ര ഷെയറുകൾ കൂടി വാങ്ങുമെന്ന് നൽകുക. പുതിയ ശരാശരി വിലയും (<strong>New average cost</strong>) ചാർജുകൾ ഉൾപ്പെടെയുള്ള ബ്രേക്ക്-ഈവൻ വിലയും (<strong>New break-even</strong>) ആപ്പ് കാണിക്കും.</p>
+          <div class="note"><p>വില കുറയുന്ന ഷെയർ കൂടുതൽ വാങ്ങുന്നത് റിസ്ക് വർദ്ധിപ്പിക്കും. ഷെയർ കൈവശം വയ്ക്കാനുള്ള കാരണം ഇപ്പോഴും ശരിയാണെങ്കിൽ മാത്രം ആവറേജ് ഡൗൺ ചെയ്യുക.</p></div>
+        </div>
+        <figure><img src="/guide/img/11-tool-avg.png" alt="Average down tool" loading="lazy"></figure>
+        <div class="en">
+          <h3>Charges &amp; tax: your real profit</h3>
+          <p>Estimates the costs of buying your quantity and selling at your target: brokerage, STT, exchange charges, SEBI fee, stamp duty, GST and DP charge, then income tax on the profit, and finally your <strong>Net profit after charges &amp; tax</strong>.</p>
+          <ul>
+            <li><strong>Trade type</strong>: Delivery (you keep the shares overnight or longer) or Intraday (buy and sell on the same day).</li>
+            <li><strong>Holding period at sale</strong>: 12 months or less is short-term (20% tax + 4% cess); more than 12 months is long-term (12.5% + 4% cess on gains above ₹1.25 lakh per financial year).</li>
+            <li>Brokerage and DP charge differ by broker, so change them to match yours.</li>
+          </ul>
+          <div class="note"><p>Rates are as of December 2026 and approximate. Check with your broker or tax adviser. Intraday profit is taxed at your income slab rate, so the app shows charges only.</p></div>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>Charges &amp; tax: നിങ്ങളുടെ യഥാർത്ഥ ലാഭം</h3>
+          <p>നിങ്ങളുടെ ക്വാണ്ടിറ്റി വാങ്ങി ലക്ഷ്യവിലയിൽ വിൽക്കുമ്പോഴുള്ള ചെലവുകൾ കണക്കാക്കുന്നു: ബ്രോക്കറേജ്, STT, എക്സ്ചേഞ്ച് ചാർജ്, SEBI ഫീസ്, സ്റ്റാമ്പ് ഡ്യൂട്ടി, GST, DP ചാർജ്; തുടർന്ന് ലാഭത്തിന്മേലുള്ള ആദായനികുതി; അവസാനം <strong>Net profit after charges &amp; tax</strong> (എല്ലാം കഴിഞ്ഞുള്ള യഥാർത്ഥ ലാഭം).</p>
+          <ul>
+            <li><strong>Trade type</strong>: Delivery (ഷെയറുകൾ ഒരു രാത്രിയോ അതിൽ കൂടുതലോ കൈവശം വയ്ക്കുന്നു) അല്ലെങ്കിൽ Intraday (ഒരേ ദിവസം വാങ്ങി വിൽക്കുന്നു).</li>
+            <li><strong>Holding period at sale</strong>: 12 മാസമോ അതിൽ കുറവോ ആണെങ്കിൽ ഹ്രസ്വകാലം (20% നികുതി + 4% സെസ്); 12 മാസത്തിൽ കൂടുതലാണെങ്കിൽ ദീർഘകാലം (ഒരു സാമ്പത്തിക വർഷത്തിൽ ₹1.25 ലക്ഷത്തിന് മുകളിലുള്ള ലാഭത്തിന് 12.5% + 4% സെസ്).</li>
+            <li>ബ്രോക്കറേജും DP ചാർജും ഓരോ ബ്രോക്കർക്കും വ്യത്യസ്തമാണ്; നിങ്ങളുടെ ബ്രോക്കറുടേതിന് അനുസരിച്ച് മാറ്റുക.</li>
+          </ul>
+          <div class="note"><p>നിരക്കുകൾ 2026 ഡിസംബർ പ്രകാരമുള്ളതും ഏകദേശവുമാണ്. നിങ്ങളുടെ ബ്രോക്കറുമായോ ടാക്സ് ഉപദേഷ്ടാവുമായോ പരിശോധിക്കുക. ഇൻട്രാഡേ ലാഭത്തിന് നിങ്ങളുടെ ആദായനികുതി സ്ലാബ് നിരക്കിലാണ് നികുതി; അതിനാൽ ആപ്പ് ചാർജുകൾ മാത്രമേ കാണിക്കൂ.</p></div>
+        </div>
+        <figure><a href="/guide/img/12-tool-charges.png" target="_blank"><img src="/guide/img/12-tool-charges.png" alt="Charges and tax tool" loading="lazy"></a></figure>
+        <div class="en">
+          <h3>Alerts: get notified</h3>
+          <p>Click <span class="ui">Enable price alerts</span> and allow notifications when your browser asks. You will be alerted when a share in your watchlists, with a <strong>saved</strong> plan, reaches its sell target, next buy price or stop-loss.</p>
+          <div class="warn"><p><strong>Alerts only work while the app is open in your browser</strong> and the tab is not hidden. Each alert appears once per share and level until you reload the page. Don't rely on them alone. Your broker's own price alerts or stop-loss orders work even when this page is closed.</p></div>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>Alerts: അറിയിപ്പുകൾ ലഭിക്കാൻ</h3>
+          <p><span class="ui">Enable price alerts</span> ക്ലിക്ക് ചെയ്ത്, ബ്രൗസർ ചോദിക്കുമ്പോൾ നോട്ടിഫിക്കേഷൻ അനുവദിക്കുക. <strong>സേവ് ചെയ്ത</strong> പ്ലാനുള്ള, വാച്ച്‌ലിസ്റ്റിലെ ഒരു ഷെയർ അതിന്റെ വിൽപ്പന ലക്ഷ്യം, അടുത്ത വാങ്ങൽ വില അല്ലെങ്കിൽ സ്റ്റോപ്പ്-ലോസ് എത്തുമ്പോൾ നിങ്ങൾക്ക് അറിയിപ്പ് ലഭിക്കും.</p>
+          <div class="warn"><p><strong>ആപ്പ് ബ്രൗസറിൽ തുറന്നിരിക്കുമ്പോഴും ടാബ് മറഞ്ഞിരിക്കാത്തപ്പോഴും മാത്രമേ അലേർട്ടുകൾ പ്രവർത്തിക്കൂ.</strong> പേജ് റീലോഡ് ചെയ്യുന്നതുവരെ ഓരോ ഷെയറിനും ഓരോ ലെവലിനും ഒരു തവണ മാത്രമേ അലേർട്ട് വരൂ. ഇതിനെ മാത്രം ആശ്രയിക്കരുത്; നിങ്ങളുടെ ബ്രോക്കറുടെ പ്രൈസ് അലേർട്ടുകളും സ്റ്റോപ്പ്-ലോസ് ഓർഡറുകളും ഈ പേജ് അടച്ചിരിക്കുമ്പോഴും പ്രവർത്തിക്കും.</p></div>
+        </div>
+        <figure><img src="/guide/img/13-tool-alerts.png" alt="Alerts tool" loading="lazy"></figure>
+      </section>
+
+      <!-- 11. More cards -->
+      <section class="chapter" id="more">
+        <div class="en">
+          <h2><span class="num">11</span> Charts, indicators and news</h2>
+          <p>Scroll down for more detail about the share.</p>
+          <h3>Technical Condition</h3>
+          <p>Shows the same score as the Outlook (Bullish, Neutral or Bearish) with a dial, the breakdown and a short summary such as “4 of 7 signals bullish”. It describes past price behaviour only.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">11</span> ചാർട്ട്, സൂചകങ്ങൾ, വാർത്ത</h2>
+          <p>ഷെയറിനെക്കുറിച്ച് കൂടുതൽ വിവരങ്ങൾക്ക് താഴേക്ക് സ്ക്രോൾ ചെയ്യുക.</p>
+          <h3>Technical Condition</h3>
+          <p>Outlook-ലെ അതേ സ്കോർ (Bullish, Neutral, Bearish) ഒരു ഡയൽ, വിശദാംശങ്ങൾ, “4 of 7 signals bullish” പോലുള്ള ചെറിയ സംഗ്രഹം എന്നിവയോടെ കാണിക്കുന്നു. ഇത് മുൻകാല വിലയുടെ സ്വഭാവം മാത്രമേ വിവരിക്കുന്നുള്ളൂ.</p>
+        </div>
+        <figure><img class="narrow" src="/guide/img/15-score.png" alt="Technical condition card" loading="lazy"></figure>
+        <div class="en">
+          <h3>Price chart</h3>
+          <p>Choose <span class="ui">1D</span> <span class="ui">1W</span> <span class="ui">1M</span> <span class="ui">6M</span> <span class="ui">1Y</span> <span class="ui">5Y</span>. The price line is green if the price rose over that period, red if it fell. The dashed lines are the <strong>50-day</strong> (amber) and <strong>200-day</strong> (pink) average prices. A price above these averages usually means an upward trend. They don't appear on 1D and 1W.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>വില ചാർട്ട്</h3>
+          <p><span class="ui">1D</span> <span class="ui">1W</span> <span class="ui">1M</span> <span class="ui">6M</span> <span class="ui">1Y</span> <span class="ui">5Y</span> എന്നിവയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക. ആ കാലയളവിൽ വില കൂടിയെങ്കിൽ വര പച്ചയും കുറഞ്ഞെങ്കിൽ ചുവപ്പുമായിരിക്കും. ഇടവിട്ട വരകൾ <strong>50 ദിവസത്തെ</strong> (ഓറഞ്ച്) ശരാശരി വിലയും <strong>200 ദിവസത്തെ</strong> (പിങ്ക്) ശരാശരി വിലയുമാണ്. വില ഈ ശരാശരികൾക്ക് മുകളിലാണെങ്കിൽ സാധാരണയായി ഉയർച്ചയുടെ ട്രെൻഡ് ആണ്. 1D, 1W-ൽ ഇവ കാണിക്കില്ല.</p>
+        </div>
+        <figure><a href="/guide/img/16-chart.png" target="_blank"><img src="/guide/img/16-chart.png" alt="Price chart" loading="lazy" class="narrow"></a></figure>
+        <div class="en">
+          <h3>Vital stats and signals</h3>
+          <p>Key numbers such as market cap, P/E ratio, 52-week high and low, RSI, MACD, moving averages, volatility and dividend yield (explained in the <a href="#glossary">glossary</a>). Below them, <strong>signal pills</strong> show ▲ bullish, ▼ bearish or • neutral for each check. Point at a pill for details.</p>
+          <h3>Market Snapshot &amp; Fundamentals</h3>
+          <p>Today's NIFTY 50 and S&amp;P 500 moves, how this share moved compared with its index today, and company figures from its latest financial reports.</p>
+          <h3>Latest News</h3>
+          <p>Recent headlines about the company with the publisher and time. Click a headline to read it on the news site. Indian shares often have only a few headlines.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h3>പ്രധാന കണക്കുകളും സിഗ്നലുകളും</h3>
+          <p>മാർക്കറ്റ് ക്യാപ്, P/E അനുപാതം, 52 ആഴ്ചയിലെ ഉയർന്നതും താഴ്ന്നതുമായ വില, RSI, MACD, ശരാശരി വിലകൾ, വോളറ്റിലിറ്റി, ഡിവിഡന്റ് യീൽഡ് തുടങ്ങിയ പ്രധാന സംഖ്യകൾ (<a href="#glossary">പദങ്ങളുടെ അർത്ഥം</a> കാണുക). അവയ്ക്ക് താഴെ ഓരോ പരിശോധനയ്ക്കും ▲ bullish, ▼ bearish, • neutral എന്നിങ്ങനെ <strong>സിഗ്നൽ ബട്ടണുകൾ</strong> കാണാം. വിശദാംശങ്ങൾക്ക് അതിൽ മൗസ് വയ്ക്കുക.</p>
+          <h3>Market Snapshot &amp; Fundamentals</h3>
+          <p>ഇന്നത്തെ NIFTY 50, S&amp;P 500 മാറ്റങ്ങൾ, ഇന്ന് ഈ ഷെയർ അതിന്റെ സൂചികയുമായി താരതമ്യം ചെയ്യുമ്പോൾ എങ്ങനെ നീങ്ങി, കമ്പനിയുടെ ഏറ്റവും പുതിയ സാമ്പത്തിക റിപ്പോർട്ടുകളിലെ കണക്കുകൾ.</p>
+          <h3>Latest News</h3>
+          <p>കമ്പനിയെക്കുറിച്ചുള്ള പുതിയ വാർത്താ തലക്കെട്ടുകൾ, പ്രസാധകനും സമയവും സഹിതം. വായിക്കാൻ തലക്കെട്ടിൽ ക്ലിക്ക് ചെയ്യുക. ഇന്ത്യൻ ഷെയറുകൾക്ക് പലപ്പോഴും കുറച്ച് വാർത്തകൾ മാത്രമേ ഉണ്ടാകൂ.</p>
+        </div>
+        <figure><img class="narrow" src="/guide/img/17-metrics.png" alt="Vital stats" loading="lazy"></figure>
+        <figure><img src="/guide/img/18-news.png" alt="Latest news" loading="lazy"></figure>
+      </section>
+
+      <!-- 12. Report -->
+      <section class="chapter" id="report">
+        <div class="en">
+          <h2><span class="num">12</span> Analysis Report</h2>
+          <p>Click <span class="ui">Analysis Report</span> next to the share price to see everything on one page: the score and its reasons, signals, performance, the 30-day likely range, the backtest, company figures and key indicators.</p>
+          <p>To keep a copy, click <span class="ui">Print / Save Report</span> and choose “Save as PDF” in the print window. <span class="ui">Close Report</span> or clicking outside closes it.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">12</span> Analysis Report</h2>
+          <p>എല്ലാ വിവരങ്ങളും ഒരു പേജിൽ കാണാൻ ഷെയർ വിലയ്ക്കരികിലുള്ള <span class="ui">Analysis Report</span> ക്ലിക്ക് ചെയ്യുക: സ്കോറും കാരണങ്ങളും, സിഗ്നലുകൾ, പ്രകടനം, 30 ദിവസത്തെ സാധ്യതയുള്ള വില പരിധി, ബാക്ക്ടെസ്റ്റ്, കമ്പനി കണക്കുകൾ, പ്രധാന സൂചകങ്ങൾ.</p>
+          <p>ഒരു കോപ്പി സൂക്ഷിക്കാൻ <span class="ui">Print / Save Report</span> ക്ലിക്ക് ചെയ്ത്, പ്രിന്റ് വിൻഡോയിൽ “Save as PDF” തിരഞ്ഞെടുക്കുക. അടയ്ക്കാൻ <span class="ui">Close Report</span> അമർത്തുകയോ പുറത്ത് ക്ലിക്ക് ചെയ്യുകയോ ചെയ്യുക.</p>
+        </div>
+        <figure><a href="/guide/img/19-report.png" target="_blank"><img src="/guide/img/19-report.png" alt="Analysis report" loading="lazy"></a></figure>
+      </section>
+
+      <!-- 13. Hub -->
+      <section class="chapter" id="hub">
+        <div class="en">
+          <h2><span class="num">13</span> Watchlists Hub</h2>
+          <p>Click <span class="ui">Watchlists Hub</span> at the top to see all your watchlists as cards. <span class="ui">Open List ➔</span> makes a list active and takes you back to the analyzer; <span class="ui">🗑️ Delete</span> removes a list; <span class="ui">+ Create New Watchlist</span> makes a new one.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">13</span> Watchlists Hub</h2>
+          <p>എല്ലാ വാച്ച്‌ലിസ്റ്റുകളും കാർഡുകളായി കാണാൻ മുകളിലെ <span class="ui">Watchlists Hub</span> ക്ലിക്ക് ചെയ്യുക. <span class="ui">Open List ➔</span> ആ ലിസ്റ്റ് സജീവമാക്കി അനലൈസറിലേക്ക് തിരികെ കൊണ്ടുപോകും; <span class="ui">🗑️ Delete</span> ലിസ്റ്റ് ഡിലീറ്റ് ചെയ്യും; <span class="ui">+ Create New Watchlist</span> പുതിയ ലിസ്റ്റ് ഉണ്ടാക്കും.</p>
+        </div>
+        <figure><a href="/guide/img/21-hub.png" target="_blank"><img src="/guide/img/21-hub.png" alt="Watchlists hub" loading="lazy"></a></figure>
+      </section>
+
+      <!-- 14. Example -->
+      <section class="chapter" id="example">
+        <div class="en">
+          <h2><span class="num">14</span> Example: plan your next purchase</h2>
+          <p>Say you bought 20 shares of a company at ₹1,255 and the price today is ₹1,335. Here is how to plan what to do next:</p>
+          <ol class="steps">
+            <li><strong>Open the share</strong> from search or your watchlist.</li>
+            <li><strong>Check its history</strong> in Performance &amp; Outlook. Has it beaten the index? How deep was the worst fall (Max drawdown)?</li>
+            <li><strong>Look at the 30-day likely range.</strong> A sell target or next buy price far outside it may take a long time to reach.</li>
+            <li><strong>Fill in My Trade Plan</strong>: Purchased Price 1255, Quantity 20, Target Sell 1495, Next Target Buy 1200, Stop-loss 1135, and a note.</li>
+            <li><strong>Check Risk : Reward.</strong> Aim for <span class="pill p-green">Good</span> (2 or more). If it shows Poor, rethink your target or stop-loss.</li>
+            <li><strong>Use Position size</strong> to see how many shares you can safely buy at your next buy price.</li>
+            <li><strong>Use Average down</strong> to see your new average cost if you buy more at ₹1,200.</li>
+            <li><strong>Use Charges &amp; tax</strong> to see your real profit if you sell at your target.</li>
+            <li>Click <span class="ui">Save Plan</span>. Turn on <strong>Alerts</strong>, and also set the same levels as alerts or orders in your broker's app.</li>
+            <li><strong>Review weekly</strong>, and watch the badge in your watchlist (<span class="pill p-indigo">🛒 Buy zone</span>, <span class="pill p-green">🎯 Sell zone</span>, <span class="pill p-red">⛔ Stop-loss hit</span>).</li>
+          </ol>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">14</span> ഉദാഹരണം: അടുത്ത വാങ്ങൽ പ്ലാൻ ചെയ്യാം</h2>
+          <p>നിങ്ങൾ ഒരു കമ്പനിയുടെ 20 ഷെയറുകൾ ₹1,255 വിലയ്ക്ക് വാങ്ങി എന്നും ഇന്നത്തെ വില ₹1,335 ആണെന്നും കരുതുക. അടുത്തതായി എന്ത് ചെയ്യണമെന്ന് പ്ലാൻ ചെയ്യുന്നത് ഇങ്ങനെയാണ്:</p>
+          <ol class="steps">
+            <li>സെർച്ചിൽ നിന്നോ വാച്ച്‌ലിസ്റ്റിൽ നിന്നോ <strong>ഷെയർ തുറക്കുക</strong>.</li>
+            <li>Performance &amp; Outlook-ൽ <strong>മുൻകാല ചരിത്രം പരിശോധിക്കുക</strong>. സൂചികയെ മറികടന്നോ? ഏറ്റവും വലിയ ഇടിവ് (Max drawdown) എത്രയായിരുന്നു?</li>
+            <li><strong>30 ദിവസത്തെ സാധ്യതയുള്ള വില പരിധി നോക്കുക.</strong> വിൽപ്പന ലക്ഷ്യമോ അടുത്ത വാങ്ങൽ വിലയോ ഈ പരിധിക്ക് വളരെ പുറത്താണെങ്കിൽ അവിടെ എത്താൻ ഏറെ സമയം എടുത്തേക്കാം.</li>
+            <li><strong>My Trade Plan പൂരിപ്പിക്കുക</strong>: Purchased Price 1255, Quantity 20, Target Sell 1495, Next Target Buy 1200, Stop-loss 1135, ഒപ്പം ഒരു കുറിപ്പും.</li>
+            <li><strong>Risk : Reward പരിശോധിക്കുക.</strong> <span class="pill p-green">Good</span> (2-ഓ അതിൽ കൂടുതലോ) ലക്ഷ്യമിടുക. Poor എന്ന് കാണിച്ചാൽ ലക്ഷ്യവിലയോ സ്റ്റോപ്പ്-ലോസോ പുനഃപരിശോധിക്കുക.</li>
+            <li>അടുത്ത വാങ്ങൽ വിലയിൽ സുരക്ഷിതമായി എത്ര ഷെയറുകൾ വാങ്ങാമെന്ന് അറിയാൻ <strong>Position size</strong> ഉപയോഗിക്കുക.</li>
+            <li>₹1,200-ന് കൂടുതൽ വാങ്ങിയാൽ പുതിയ ശരാശരി വില എത്രയാകുമെന്ന് അറിയാൻ <strong>Average down</strong> ഉപയോഗിക്കുക.</li>
+            <li>ലക്ഷ്യവിലയിൽ വിറ്റാൽ യഥാർത്ഥ ലാഭം എത്രയെന്ന് അറിയാൻ <strong>Charges &amp; tax</strong> ഉപയോഗിക്കുക.</li>
+            <li><span class="ui">Save Plan</span> ക്ലിക്ക് ചെയ്യുക. <strong>Alerts</strong> ഓണാക്കുക; ഒപ്പം ഇതേ വിലകൾ നിങ്ങളുടെ ബ്രോക്കറുടെ ആപ്പിലും അലേർട്ടുകളോ ഓർഡറുകളോ ആയി സെറ്റ് ചെയ്യുക.</li>
+            <li><strong>ആഴ്ചതോറും അവലോകനം ചെയ്യുക</strong>; വാച്ച്‌ലിസ്റ്റിലെ ബാഡ്ജ് ശ്രദ്ധിക്കുക (<span class="pill p-indigo">🛒 Buy zone</span>, <span class="pill p-green">🎯 Sell zone</span>, <span class="pill p-red">⛔ Stop-loss hit</span>).</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 15. Habits -->
+      <section class="chapter" id="habits">
+        <div class="en">
+          <h2><span class="num">15</span> Good habits for new traders</h2>
+          <ul>
+            <li><strong>Always set a stop-loss</strong> and respect it. Small losses are part of trading; big ones are hard to recover from.</li>
+            <li><strong>Risk only a small part of your capital</strong> on each trade (often 1–2%). Use the Position size tool.</li>
+            <li><strong>Prefer trades with Risk : Reward of 2 or more.</strong></li>
+            <li><strong>Include charges and tax</strong> before deciding a trade is worth it. Frequent small trades can lose money to costs.</li>
+            <li><strong>Be careful with intraday trading.</strong> SEBI found most individual intraday traders lose money.</li>
+            <li><strong>Don't chase huge past gains.</strong> A share that rose many times over can also fall sharply; check the Max drawdown.</li>
+            <li><strong>Use the score and range as information, not instructions.</strong> Also read the company's news and results.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">15</span> പുതിയ ട്രേഡർമാർക്കുള്ള നല്ല ശീലങ്ങൾ</h2>
+          <ul>
+            <li><strong>എപ്പോഴും സ്റ്റോപ്പ്-ലോസ് സെറ്റ് ചെയ്യുക</strong>, അത് പാലിക്കുക. ചെറിയ നഷ്ടങ്ങൾ ട്രേഡിംഗിന്റെ ഭാഗമാണ്; വലിയ നഷ്ടങ്ങളിൽ നിന്ന് കരകയറാൻ പ്രയാസമാണ്.</li>
+            <li><strong>ഓരോ ട്രേഡിലും മൂലധനത്തിന്റെ ചെറിയൊരു ഭാഗം മാത്രം റിസ്ക് ചെയ്യുക</strong> (സാധാരണ 1–2%). Position size ടൂൾ ഉപയോഗിക്കുക.</li>
+            <li><strong>Risk : Reward 2-ഓ അതിൽ കൂടുതലോ ഉള്ള ട്രേഡുകൾക്ക് മുൻഗണന നൽകുക.</strong></li>
+            <li>ഒരു ട്രേഡ് മൂല്യവത്താണോ എന്ന് തീരുമാനിക്കുന്നതിന് മുമ്പ് <strong>ചാർജുകളും നികുതിയും കണക്കിലെടുക്കുക</strong>. ഇടയ്ക്കിടെയുള്ള ചെറിയ ട്രേഡുകളിൽ ചെലവുകൾ കാരണം നഷ്ടം വരാം.</li>
+            <li><strong>ഇൻട്രാഡേ ട്രേഡിംഗിൽ ശ്രദ്ധിക്കുക.</strong> ഇൻട്രാഡേ ട്രേഡർമാരിൽ ഭൂരിഭാഗവും നഷ്ടത്തിലാണെന്ന് SEBI കണ്ടെത്തി.</li>
+            <li><strong>മുൻകാലത്തെ വലിയ ലാഭങ്ങൾ കണ്ട് പിന്നാലെ ഓടരുത്.</strong> പലമടങ്ങ് ഉയർന്ന ഷെയർ കുത്തനെ ഇടിയാനും സാധ്യതയുണ്ട്; Max drawdown പരിശോധിക്കുക.</li>
+            <li><strong>സ്കോറും വില പരിധിയും വിവരങ്ങളായി കാണുക, നിർദ്ദേശങ്ങളായല്ല.</strong> കമ്പനിയുടെ വാർത്തകളും ഫലങ്ങളും കൂടി വായിക്കുക.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 16. FAQ -->
+      <section class="chapter" id="faq">
+        <div class="en">
+          <h2><span class="num">16</span> Questions and problems</h2>
+          <h3>Why do I see “—”?</h3>
+          <p>That value isn't available yet (for example the price is still loading) or doesn't exist (for example a 5-year return for a share listed 2 years ago).</p>
+          <h3>The price is different from my broker's app.</h3>
+          <p>Prices here can be delayed by a few minutes and refresh about every minute. Your broker's price is the one that counts.</p>
+          <h3>My share isn't found in search.</h3>
+          <p>Search only knows shares added before in this browser. Use <span class="ui">+ Look up … ticker</span> or the <span class="ui">+</span> next to your watchlist name and type the symbol (e.g. <code>SBIN.NS</code>).</p>
+          <h3>A share shows “Data unavailable”.</h3>
+          <p>The symbol may have changed. For example Tata Motors split into <code>TMPV.NS</code> (passenger vehicles) and <code>TMCV.NS</code> (commercial vehicles); the old <code>TATAMOTORS.NS</code> no longer works. Remove the old symbol with × and add the new one.</p>
+          <h3>My alert didn't come.</h3>
+          <p>Check that the plan is <strong>saved</strong>, alerts are enabled, your browser allows notifications, the share is in one of your watchlists, and the app was open. Each alert only fires once until you reload.</p>
+          <h3>The market shows “Open” on a holiday.</h3>
+          <p>The status only knows normal trading hours, not exchange holidays.</p>
+          <h3>Nothing happens when I press Enter on the login page.</h3>
+          <p>Click the <span class="ui">Login to Dashboard</span> button instead.</p>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">16</span> സംശയങ്ങളും പ്രശ്നങ്ങളും</h2>
+          <h3>എന്തുകൊണ്ടാണ് “—” കാണുന്നത്?</h3>
+          <p>ആ വിവരം ഇതുവരെ ലഭ്യമല്ല (ഉദാ: വില ഇപ്പോഴും ലോഡ് ആകുന്നു), അല്ലെങ്കിൽ അത് നിലവിലില്ല (ഉദാ: 2 വർഷം മുമ്പ് ലിസ്റ്റ് ചെയ്ത ഷെയറിന് 5 വർഷത്തെ റിട്ടേൺ).</p>
+          <h3>വില എന്റെ ബ്രോക്കറുടെ ആപ്പിലേതിൽ നിന്ന് വ്യത്യസ്തമാണ്.</h3>
+          <p>ഇവിടത്തെ വിലകൾ കുറച്ച് മിനിറ്റ് വൈകിയേക്കാം; ഏകദേശം ഓരോ മിനിറ്റിലും പുതുക്കും. നിങ്ങളുടെ ബ്രോക്കറുടെ വിലയാണ് യഥാർത്ഥത്തിൽ കണക്കാക്കുന്നത്.</p>
+          <h3>എന്റെ ഷെയർ സെർച്ചിൽ കാണുന്നില്ല.</h3>
+          <p>ഈ ബ്രൗസറിൽ നേരത്തെ ചേർത്ത ഷെയറുകൾ മാത്രമേ സെർച്ചിൽ കാണൂ. <span class="ui">+ Look up … ticker</span> അല്ലെങ്കിൽ വാച്ച്‌ലിസ്റ്റിന്റെ പേരിനരികിലുള്ള <span class="ui">+</span> ഉപയോഗിച്ച് സിംബൽ ടൈപ്പ് ചെയ്യുക (ഉദാ: <code>SBIN.NS</code>).</p>
+          <h3>ഒരു ഷെയറിന് “Data unavailable” എന്ന് കാണിക്കുന്നു.</h3>
+          <p>സിംബൽ മാറിയിട്ടുണ്ടാകാം. ഉദാഹരണത്തിന് ടാറ്റ മോട്ടോഴ്സ് <code>TMPV.NS</code> (പാസഞ്ചർ വാഹനങ്ങൾ), <code>TMCV.NS</code> (വാണിജ്യ വാഹനങ്ങൾ) എന്നിങ്ങനെ രണ്ടായി വിഭജിച്ചു; പഴയ <code>TATAMOTORS.NS</code> ഇപ്പോൾ പ്രവർത്തിക്കില്ല. പഴയ സിംബൽ × ഉപയോഗിച്ച് നീക്കം ചെയ്ത് പുതിയത് ചേർക്കുക.</p>
+          <h3>എനിക്ക് അലേർട്ട് വന്നില്ല.</h3>
+          <p>പ്ലാൻ <strong>സേവ് ചെയ്തിട്ടുണ്ടോ</strong>, അലേർട്ടുകൾ ഓണാണോ, ബ്രൗസർ നോട്ടിഫിക്കേഷൻ അനുവദിക്കുന്നുണ്ടോ, ഷെയർ ഏതെങ്കിലും വാച്ച്‌ലിസ്റ്റിൽ ഉണ്ടോ, ആപ്പ് തുറന്നിരുന്നോ എന്ന് പരിശോധിക്കുക. റീലോഡ് ചെയ്യുന്നതുവരെ ഓരോ അലേർട്ടും ഒരു തവണ മാത്രമേ വരൂ.</p>
+          <h3>അവധി ദിവസം മാർക്കറ്റ് “Open” എന്ന് കാണിക്കുന്നു.</h3>
+          <p>സാധാരണ ട്രേഡിംഗ് സമയം മാത്രമേ സ്റ്റാറ്റസിന് അറിയൂ; എക്സ്ചേഞ്ച് അവധികൾ അറിയില്ല.</p>
+          <h3>ലോഗിൻ പേജിൽ Enter അമർത്തിയിട്ട് ഒന്നും സംഭവിക്കുന്നില്ല.</h3>
+          <p>പകരം <span class="ui">Login to Dashboard</span> ബട്ടൺ ക്ലിക്ക് ചെയ്യുക.</p>
+        </div>
+      </section>
+
+      <!-- 17. Storage -->
+      <section class="chapter" id="storage">
+        <div class="en">
+          <h2><span class="num">17</span> Where your data is saved</h2>
+          <ul>
+            <li><strong>Saved on the server</strong> (available wherever you log in): your login, your watchlists and your trade plans.</li>
+            <li><strong>Saved only in this browser</strong>: shares you added by symbol (for search), trader tool settings (capital, risk %, brokerage), the graph period and whether alerts are on. Clearing your browser data resets these.</li>
+            <li><strong>Not saved</strong>: prices, charts, analysis, news and AI explanations are fetched fresh each time.</li>
+          </ul>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">17</span> നിങ്ങളുടെ വിവരങ്ങൾ എവിടെ സൂക്ഷിക്കുന്നു</h2>
+          <ul>
+            <li><strong>സെർവറിൽ സൂക്ഷിക്കുന്നവ</strong> (എവിടെ ലോഗിൻ ചെയ്താലും ലഭ്യമാകും): നിങ്ങളുടെ ലോഗിൻ, വാച്ച്‌ലിസ്റ്റുകൾ, ട്രേഡ് പ്ലാനുകൾ.</li>
+            <li><strong>ഈ ബ്രൗസറിൽ മാത്രം സൂക്ഷിക്കുന്നവ</strong>: സിംബൽ ഉപയോഗിച്ച് നിങ്ങൾ ചേർത്ത ഷെയറുകൾ (സെർച്ചിനായി), Trader tools ക്രമീകരണങ്ങൾ (മൂലധനം, റിസ്ക് %, ബ്രോക്കറേജ്), ഗ്രാഫ് കാലയളവ്, അലേർട്ടുകൾ ഓണാണോ എന്നത്. ബ്രൗസർ ഡാറ്റ മായ്ച്ചാൽ ഇവ പഴയ നിലയിലാകും.</li>
+            <li><strong>സൂക്ഷിക്കാത്തവ</strong>: വില, ചാർട്ടുകൾ, വിശകലനം, വാർത്ത, AI വിശദീകരണങ്ങൾ എന്നിവ ഓരോ തവണയും പുതിയതായി എടുക്കുന്നു.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 18. Glossary -->
+      <section class="chapter" id="glossary">
+        <div class="en">
+          <h2><span class="num">18</span> Glossary of terms</h2>
+          <dl class="glossary">
+            <dt>Ticker / symbol</dt><dd>The short code of a share. <code>.NS</code> = NSE, <code>.BO</code> = BSE. Example: <code>RELIANCE.NS</code>.</dd>
+            <dt>Index (NIFTY 50, SENSEX, S&amp;P 500)</dt><dd>A group of large companies used to measure the whole market. Comparing a share with its index shows whether it beat the market.</dd>
+            <dt>Watchlist</dt><dd>Your list of shares to follow.</dd>
+            <dt>Return</dt><dd>How much the price rose or fell over a period, in %.</dd>
+            <dt>CAGR</dt><dd>Compound annual growth rate: the average yearly growth that would give the same total result.</dd>
+            <dt>Drawdown</dt><dd>A fall from a high point to a later low. Max drawdown is the biggest such fall.</dd>
+            <dt>Volatility</dt><dd>How much the price usually moves up and down. Higher volatility = bigger swings = more risk.</dd>
+            <dt>Moving average (50-day, 200-day)</dt><dd>The average closing price over the last 50 or 200 trading days. It smooths out daily noise and shows the trend.</dd>
+            <dt>Golden cross / death cross</dt><dd>When the 50-day average rises above the 200-day average (golden, often seen as positive) or falls below it (death, often seen as negative).</dd>
+            <dt>RSI (14)</dt><dd>A 0–100 measure of recent buying and selling strength. Above 70 = “overbought” (may have risen too fast), below 30 = “oversold” (may have fallen too fast).</dd>
+            <dt>MACD</dt><dd>A momentum indicator comparing short- and long-term averages. “Above signal” suggests upward momentum.</dd>
+            <dt>52-week high / low</dt><dd>The highest and lowest price in the past year.</dd>
+            <dt>Bullish / Bearish / Neutral</dt><dd>Price trend looking upward / downward / mixed.</dd>
+            <dt>Backtest</dt><dd>Testing a trading rule on past prices to see how it would have done.</dd>
+            <dt>Market cap</dt><dd>The total value of the company's shares (in ₹ crore for Indian shares).</dd>
+            <dt>P/E ratio</dt><dd>Price divided by earnings per share. Shows how many rupees investors pay for each rupee of yearly profit.</dd>
+            <dt>EPS</dt><dd>Earnings (profit) per share.</dd>
+            <dt>Price / Book</dt><dd>Share price compared with the company's net assets per share.</dd>
+            <dt>Debt / Equity</dt><dd>How much the company has borrowed compared with its owners' money. Higher = more borrowing.</dd>
+            <dt>ROE</dt><dd>Return on equity: profit made on the owners' money.</dd>
+            <dt>Dividend yield</dt><dd>Yearly dividend as a % of the share price.</dd>
+            <dt>Stop-loss</dt><dd>A price at which you sell to limit your loss.</dd>
+            <dt>Target sell price</dt><dd>The price at which you plan to take profit.</dd>
+            <dt>Averaging down</dt><dd>Buying more of a share at a lower price, which lowers your average cost but increases how much you have at risk.</dd>
+            <dt>Break-even</dt><dd>The sell price at which you make neither profit nor loss after charges.</dd>
+            <dt>Risk : Reward</dt><dd>Possible loss (to stop-loss) compared with possible gain (to target). 1 : 2 = risk ₹1 to make ₹2.</dd>
+            <dt>Position size</dt><dd>How many shares to buy in one trade.</dd>
+            <dt>Delivery (CNC) / Intraday (MIS)</dt><dd>Delivery: you keep the shares beyond today. Intraday: you buy and sell on the same day.</dd>
+            <dt>Brokerage</dt><dd>The fee your broker charges per order.</dd>
+            <dt>STT</dt><dd>Securities Transaction Tax, charged by the government on share trades.</dd>
+            <dt>DP charge</dt><dd>A fee from your depository and broker each day you sell a share from your demat account.</dd>
+            <dt>Stamp duty / SEBI fee / GST</dt><dd>Small government and regulator charges added to each trade.</dd>
+            <dt>STCG / LTCG</dt><dd>Short-term / long-term capital gains: profit on shares held 12 months or less / more than 12 months, taxed at different rates.</dd>
+            <dt>Cess</dt><dd>An extra 4% added on top of income tax.</dd>
+            <dt>SEBI</dt><dd>Securities and Exchange Board of India, the stock market regulator.</dd>
+          </dl>
+        </div>
+        <div class="ml" lang="ml">
+          <h2><span class="num">18</span> പദങ്ങളുടെ അർത്ഥം</h2>
+          <dl class="glossary">
+            <dt>Ticker / symbol (ടിക്കർ / സിംബൽ)</dt><dd>ഒരു ഷെയറിന്റെ ചുരുക്കപ്പേര്. <code>.NS</code> = NSE, <code>.BO</code> = BSE. ഉദാ: <code>RELIANCE.NS</code>.</dd>
+            <dt>Index (സൂചിക: NIFTY 50, SENSEX, S&amp;P 500)</dt><dd>മാർക്കറ്റിന്റെ മൊത്തം പ്രകടനം അളക്കാൻ ഉപയോഗിക്കുന്ന വലിയ കമ്പനികളുടെ ഒരു കൂട്ടം. ഷെയറിനെ സൂചികയുമായി താരതമ്യം ചെയ്താൽ അത് മാർക്കറ്റിനെ മറികടന്നോ എന്ന് അറിയാം.</dd>
+            <dt>Watchlist (വാച്ച്‌ലിസ്റ്റ്)</dt><dd>നിങ്ങൾ പിന്തുടരുന്ന ഷെയറുകളുടെ ലിസ്റ്റ്.</dd>
+            <dt>Return (റിട്ടേൺ)</dt><dd>ഒരു കാലയളവിൽ വില എത്ര ശതമാനം കൂടി അല്ലെങ്കിൽ കുറഞ്ഞു.</dd>
+            <dt>CAGR</dt><dd>സംയുക്ത വാർഷിക വളർച്ചാ നിരക്ക്: അതേ ആകെ ഫലം നൽകുന്ന ശരാശരി വാർഷിക വളർച്ച.</dd>
+            <dt>Drawdown (ഡ്രോഡൗൺ)</dt><dd>ഉയർന്ന നിലയിൽ നിന്ന് പിന്നീടുള്ള താഴ്ന്ന നിലയിലേക്കുള്ള ഇടിവ്. Max drawdown ഏറ്റവും വലിയ ഇടിവാണ്.</dd>
+            <dt>Volatility (വോളറ്റിലിറ്റി)</dt><dd>വില സാധാരണയായി എത്രത്തോളം കയറിയിറങ്ങുന്നു എന്നത്. കൂടുതൽ വോളറ്റിലിറ്റി = വലിയ ചാഞ്ചാട്ടം = കൂടുതൽ റിസ്ക്.</dd>
+            <dt>Moving average (മൂവിംഗ് ആവറേജ്: 50 ദിവസം, 200 ദിവസം)</dt><dd>കഴിഞ്ഞ 50 അല്ലെങ്കിൽ 200 ട്രേഡിംഗ് ദിവസങ്ങളിലെ ശരാശരി ക്ലോസിംഗ് വില. ദിവസേനയുള്ള ചെറിയ മാറ്റങ്ങൾ ഒഴിവാക്കി ട്രെൻഡ് കാണിക്കുന്നു.</dd>
+            <dt>Golden cross / death cross</dt><dd>50 ദിവസത്തെ ശരാശരി 200 ദിവസത്തെ ശരാശരിക്ക് മുകളിലേക്ക് കടക്കുന്നത് (golden, പൊതുവെ നല്ല സൂചന), താഴേക്ക് പോകുന്നത് (death, പൊതുവെ മോശം സൂചന).</dd>
+            <dt>RSI (14)</dt><dd>അടുത്തകാലത്തെ വാങ്ങൽ-വിൽപ്പന ശക്തിയുടെ 0–100 അളവ്. 70-ന് മുകളിൽ = “overbought” (വേഗത്തിൽ അധികം ഉയർന്നിരിക്കാം), 30-ന് താഴെ = “oversold” (വേഗത്തിൽ അധികം താഴ്ന്നിരിക്കാം).</dd>
+            <dt>MACD</dt><dd>ഹ്രസ്വകാല, ദീർഘകാല ശരാശരികളെ താരതമ്യം ചെയ്യുന്ന മൊമെന്റം സൂചകം. “Above signal” എന്നാൽ ഉയർച്ചയുടെ ആക്കം.</dd>
+            <dt>52-week high / low</dt><dd>കഴിഞ്ഞ ഒരു വർഷത്തിലെ ഏറ്റവും ഉയർന്നതും താഴ്ന്നതുമായ വില.</dd>
+            <dt>Bullish / Bearish / Neutral</dt><dd>വിലയുടെ ട്രെൻഡ് ഉയരുന്നു / താഴുന്നു / സമ്മിശ്രം.</dd>
+            <dt>Backtest (ബാക്ക്ടെസ്റ്റ്)</dt><dd>ഒരു ട്രേഡിംഗ് നിയമം മുൻകാല വിലകളിൽ പരീക്ഷിച്ച് അത് എങ്ങനെ പ്രവർത്തിക്കുമായിരുന്നു എന്ന് നോക്കൽ.</dd>
+            <dt>Market cap (മാർക്കറ്റ് ക്യാപ്)</dt><dd>കമ്പനിയുടെ എല്ലാ ഷെയറുകളുടെയും ആകെ മൂല്യം (ഇന്ത്യൻ ഷെയറുകൾക്ക് ₹ കോടിയിൽ).</dd>
+            <dt>P/E ratio</dt><dd>വിലയെ ഒരു ഷെയറിന്റെ വരുമാനം കൊണ്ട് ഹരിച്ചത്. വാർഷിക ലാഭത്തിലെ ഓരോ രൂപയ്ക്കും നിക്ഷേപകർ എത്ര രൂപ നൽകുന്നു എന്ന് കാണിക്കുന്നു.</dd>
+            <dt>EPS</dt><dd>ഒരു ഷെയറിനുള്ള വരുമാനം (ലാഭം).</dd>
+            <dt>Price / Book</dt><dd>ഷെയർ വിലയെ കമ്പനിയുടെ ഒരു ഷെയറിനുള്ള അറ്റ ആസ്തിയുമായി താരതമ്യം ചെയ്യുന്നത്.</dd>
+            <dt>Debt / Equity</dt><dd>ഉടമകളുടെ പണവുമായി താരതമ്യം ചെയ്യുമ്പോൾ കമ്പനി എത്ര കടമെടുത്തിട്ടുണ്ട്. കൂടുതൽ = കൂടുതൽ കടം.</dd>
+            <dt>ROE</dt><dd>റിട്ടേൺ ഓൺ ഇക്വിറ്റി: ഉടമകളുടെ പണത്തിന്മേൽ ഉണ്ടാക്കിയ ലാഭം.</dd>
+            <dt>Dividend yield (ഡിവിഡന്റ് യീൽഡ്)</dt><dd>ഷെയർ വിലയുടെ ശതമാനമായി വാർഷിക ഡിവിഡന്റ്.</dd>
+            <dt>Stop-loss (സ്റ്റോപ്പ്-ലോസ്)</dt><dd>നഷ്ടം പരിമിതപ്പെടുത്താൻ വിൽക്കുന്ന വില.</dd>
+            <dt>Target sell price</dt><dd>ലാഭമെടുക്കാൻ ഉദ്ദേശിക്കുന്ന വില.</dd>
+            <dt>Averaging down (ആവറേജ് ഡൗൺ)</dt><dd>കുറഞ്ഞ വിലയ്ക്ക് കൂടുതൽ ഷെയറുകൾ വാങ്ങൽ. ശരാശരി വില കുറയും, പക്ഷേ റിസ്കിലുള്ള തുക കൂടും.</dd>
+            <dt>Break-even (ബ്രേക്ക്-ഈവൻ)</dt><dd>ചാർജുകൾ കഴിഞ്ഞ് ലാഭമോ നഷ്ടമോ ഇല്ലാത്ത വിൽപ്പന വില.</dd>
+            <dt>Risk : Reward</dt><dd>സാധ്യമായ നഷ്ടവും (സ്റ്റോപ്പ്-ലോസ് വരെ) സാധ്യമായ ലാഭവും (ലക്ഷ്യവില വരെ) തമ്മിലുള്ള താരതമ്യം. 1 : 2 = ₹2 നേടാൻ ₹1 റിസ്ക്.</dd>
+            <dt>Position size</dt><dd>ഒരു ട്രേഡിൽ എത്ര ഷെയറുകൾ വാങ്ങണം എന്നത്.</dd>
+            <dt>Delivery (CNC) / Intraday (MIS)</dt><dd>ഡെലിവറി: ഷെയറുകൾ ഇന്നത്തേക്കപ്പുറം കൈവശം വയ്ക്കുന്നു. ഇൻട്രാഡേ: ഒരേ ദിവസം വാങ്ങി വിൽക്കുന്നു.</dd>
+            <dt>Brokerage (ബ്രോക്കറേജ്)</dt><dd>ഓരോ ഓർഡറിനും ബ്രോക്കർ ഈടാക്കുന്ന ഫീസ്.</dd>
+            <dt>STT</dt><dd>സെക്യൂരിറ്റീസ് ട്രാൻസാക്ഷൻ ടാക്സ്: ഷെയർ ഇടപാടുകൾക്ക് സർക്കാർ ഈടാക്കുന്ന നികുതി.</dd>
+            <dt>DP charge</dt><dd>ഡീമാറ്റ് അക്കൗണ്ടിൽ നിന്ന് ഷെയർ വിൽക്കുന്ന ഓരോ ദിവസവും ഡിപ്പോസിറ്ററിയും ബ്രോക്കറും ഈടാക്കുന്ന ഫീസ്.</dd>
+            <dt>Stamp duty / SEBI fee / GST</dt><dd>ഓരോ ട്രേഡിനും ചേർക്കുന്ന ചെറിയ സർക്കാർ, റെഗുലേറ്റർ ചാർജുകൾ.</dd>
+            <dt>STCG / LTCG</dt><dd>ഹ്രസ്വകാല / ദീർഘകാല മൂലധന നേട്ടം: 12 മാസമോ അതിൽ കുറവോ / 12 മാസത്തിൽ കൂടുതൽ കൈവശം വച്ച ഷെയറുകളിലെ ലാഭം; വ്യത്യസ്ത നിരക്കിൽ നികുതി.</dd>
+            <dt>Cess (സെസ്)</dt><dd>ആദായനികുതിക്ക് മുകളിൽ ചേർക്കുന്ന അധിക 4%.</dd>
+            <dt>SEBI</dt><dd>സെക്യൂരിറ്റീസ് ആൻഡ് എക്സ്ചേഞ്ച് ബോർഡ് ഓഫ് ഇന്ത്യ: ഓഹരി വിപണിയുടെ നിയന്ത്രണ സ്ഥാപനം.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <footer>
+        <span class="en">SharePulse user guide · Information in this guide and the app is educational and not investment advice.</span>
+        <span class="ml" lang="ml">SharePulse ഉപയോക്തൃ ഗൈഡ് · ഈ ഗൈഡിലെയും ആപ്പിലെയും വിവരങ്ങൾ പഠനാവശ്യത്തിനുള്ളതാണ്; നിക്ഷേപ ഉപദേശമല്ല.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var KEY = "sharepulse_guide_lang";
+      function setLang(lang, save) {
+        lang = lang === "ml" ? "ml" : "en";
+        document.documentElement.setAttribute("data-lang", lang);
+        document.documentElement.setAttribute("lang", lang);
+        document.title = lang === "ml" ? "SharePulse ഉപയോക്തൃ ഗൈഡ്" : "SharePulse User Guide";
+        document.querySelectorAll(".lang button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-lang") === lang); });
+        if (save) { try { localStorage.setItem(KEY, lang); } catch (e) { /* storage unavailable */ } }
+      }
+      var fromHash = (location.hash.match(/lang=(en|ml)/) || [])[1];
+      var stored = null;
+      try { stored = localStorage.getItem(KEY); } catch (e) { /* storage unavailable */ }
+      setLang(fromHash || stored || "en", !!fromHash);
+      if (fromHash) history.replaceState(null, "", location.pathname);
+      document.querySelectorAll(".lang button").forEach(function (b) {
+        b.addEventListener("click", function () { setLang(b.getAttribute("data-lang"), true); });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -986,8 +986,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const br = bench.returns || {};
     const op = p.outperformance || {};
     const benchName = bench.name || "Benchmark";
-    const cell = (v, colored) => `<td class="${colored ? Fmt.signCls(v) : ""}">${Fmt.pct(v, 1)}</td>`;
-    const ppCell = (v) => `<td class="${Fmt.signCls(v)}">${isNum(v) ? `${v > 0 ? "+" : ""}${v.toFixed(1)}` : "—"}</td>`;
+    // Compact numbers so very large multi-year returns (e.g. +20633.2%) keep the table narrow.
+    const compact = (v) => {
+      const a = Math.abs(v), sign = v > 0 ? "+" : v < 0 ? "-" : "";
+      if (a >= 10000) return `${sign}${(a / 1000).toFixed(1)}k`;
+      if (a >= 1000) return `${sign}${Math.round(a).toLocaleString("en-IN")}`;
+      if (a >= 100) return `${sign}${Math.round(a)}`;
+      return `${sign}${a.toFixed(1)}`;
+    };
+    const cell = (v, colored) => `<td class="${colored ? Fmt.signCls(v) : ""}" title="${isNum(v) ? Fmt.pct(v, 2) : ""}">${isNum(v) ? compact(v) + "%" : "—"}</td>`;
+    const ppCell = (v) => `<td class="${Fmt.signCls(v)}" title="${isNum(v) ? v.toFixed(2) + " pts" : ""}">${isNum(v) ? compact(v) : "—"}</td>`;
 
     const perfTable = a.performance ? `
       <div class="perf-table-wrap">
@@ -1043,6 +1051,19 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="perf-grid">
         <div class="perf-block">
           <div class="perf-block-title">Performance vs ${esc(benchName)}</div>
+          <div class="cmp-box">
+            <div class="cmp-head">
+              <div>
+                <div class="cmp-title">Growth of ${esc(Fmt.curSym(c))}100</div>
+                <div class="cmp-sub" id="cmpSummary">What 100 invested at the start would be worth now</div>
+              </div>
+              <div class="cmp-controls">
+                <div class="timeframe-buttons cmp-ranges">${CMP_RANGES.map(r => `<button type="button" class="tf-btn ${r === compareRange ? "active" : ""}" data-cmp-range="${r}">${r}</button>`).join("")}</div>
+                <label class="cmp-log" title="Log scale shows equal % moves as equal heights, so large long-term gains don't flatten the early years"><input type="checkbox" id="cmpLog"> Log scale</label>
+              </div>
+            </div>
+            <div class="cmp-canvas-wrap"><canvas id="compareChartCanvas"></canvas><div class="cmp-status" id="cmpStatus"></div></div>
+          </div>
           ${perfTable}
           ${stats}
         </div>
@@ -1058,6 +1079,71 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
       <p class="perf-note">Past performance doesn't guarantee future returns. These figures describe history and are not investment advice. See <strong>Analysis Report</strong> for details.</p>`;
+    mountCompareChart();
+  }
+
+  // Growth-of-100 comparison chart (share vs benchmark) -------------------------
+  const CMP_RANGES = ["1M", "6M", "1Y", "3Y", "5Y"];
+  const compareCache = {};          // "SYM|RANGE" -> {data, at}
+  let compareRange = CMP_RANGES.includes(lsGet("sharepulse_compare_range", "1Y")) ? lsGet("sharepulse_compare_range", "1Y") : "1Y";
+  let compareLogChoice = null;      // null = automatic; true/false once the user ticks/unticks
+
+  function drawCompare(data) {
+    const canvas = $("compareChartCanvas");
+    const status = $("cmpStatus");
+    const logBox = $("cmpLog");
+    const summary = $("cmpSummary");
+    if (!canvas) return;
+    if (status) status.textContent = "";
+    const vals = (data.stock || []).filter(isNum);
+    const spread = vals.length ? Math.max(...vals) / Math.max(1e-9, Math.min(...vals)) : 1;
+    const useLog = compareLogChoice != null ? compareLogChoice : spread >= 8;   // auto: big multi-fold moves
+    if (logBox) logBox.checked = useLog;
+    if (summary) {
+      const s = data.stockEnd, b = data.benchmarkEnd;
+      const bn = (data.benchmark && data.benchmark.name) || "index";
+      const fmt = (v) => isNum(v) ? v.toLocaleString("en-IN", { maximumFractionDigits: v >= 1000 ? 0 : 1 }) : "—";
+      const cs = Fmt.curSym(cur());
+      summary.textContent = `${cs}100 invested ${data.range} ago → ${cs}${fmt(s)} in ${currentStock.symbol} vs ${cs}${fmt(b)} in ${bn}`;
+    }
+    CompareChart.render(canvas, data, { symbol: currentStock.symbol, log: useLog });
+  }
+
+  async function mountCompareChart() {
+    const box = document.querySelector(".cmp-box");
+    if (!box) return;
+    box.querySelectorAll("[data-cmp-range]").forEach(btn => btn.addEventListener("click", () => {
+      compareRange = btn.getAttribute("data-cmp-range");
+      lsSet("sharepulse_compare_range", compareRange);
+      box.querySelectorAll("[data-cmp-range]").forEach(b => b.classList.toggle("active", b === btn));
+      loadCompare();
+    }));
+    const logBox = $("cmpLog");
+    if (logBox) logBox.addEventListener("change", () => {
+      compareLogChoice = logBox.checked;
+      const hit = compareCache[`${currentStock.symbol}|${compareRange}`];
+      if (hit) drawCompare(hit.data);
+    });
+    loadCompare();
+  }
+
+  async function loadCompare() {
+    const sym = currentStock.symbol, range = compareRange, key = `${sym}|${range}`;
+    const status = $("cmpStatus");
+    const hit = compareCache[key];
+    if (hit && Date.now() - hit.at < ANALYSIS_TTL) { drawCompare(hit.data); return; }
+    CompareChart.destroy();
+    if (status) status.textContent = "Loading chart…";
+    try {
+      const data = await MarketData.compare(sym, range);
+      compareCache[key] = { data, at: Date.now() };
+      if (currentStock.symbol !== sym || compareRange !== range) return;   // user moved on
+      drawCompare(data);
+    } catch (e) {
+      if (currentStock.symbol !== sym || compareRange !== range) return;
+      const s = $("cmpStatus");
+      if (s) s.textContent = `Chart unavailable for ${range} (${e.message})`;
+    }
   }
 
   // -------------------------------------------------------------------------

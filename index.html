@@ -8,7 +8,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
   <script>
     window.onerror = function(msg, url, lineNo, columnNo, error) {
@@ -109,6 +109,9 @@
         <div class="market-status-pill unknown" id="marketStatusPill" title="">
           <span class="status-dot"></span> <span id="marketStatusText">Market hours…</span>
         </div>
+        <button class="btn btn-outline" id="helpBtn" type="button" title="Quick tips and the full user guide" style="font-size: 0.75rem; padding: 0.4rem 0.8rem;">
+          📘 User Guide
+        </button>
         <button class="btn btn-outline" id="logoutBtn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem;">
           Logout
         </button>
@@ -673,6 +676,29 @@
       </div>
     </div>
 
+    <!-- Help: quick tips (English / Malayalam) + link to the full guide -->
+    <div class="modal-overlay" id="helpModalOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-card modal-card-sm help-card">
+        <div class="modal-header">
+          <div class="modal-title">
+            <span style="font-size:1.4rem;">📘</span>
+            <h3 id="helpTitle" style="font-family:'Outfit',sans-serif; font-size:1.1rem; font-weight:700;">Quick tips</h3>
+          </div>
+          <div class="help-lang" role="group" aria-label="Language">
+            <button type="button" class="help-lang-btn active" data-lang="en">English</button>
+            <button type="button" class="help-lang-btn" data-lang="ml" lang="ml">മലയാളം</button>
+          </div>
+          <button class="modal-close-btn" id="closeHelpModalBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <ol class="help-tips" id="helpTips"></ol>
+        </div>
+        <div class="modal-footer">
+          <a class="btn btn-primary" id="helpFullGuideLink" href="/guide" target="_blank" rel="noopener" style="width:100%; justify-content:center;">Open the full user guide ↗</a>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal 3: Custom Ticker Add Modal -->
     <div class="modal-overlay" id="addTickerModalOverlay">
       <div class="modal-card modal-card-sm">
@@ -745,5 +771,6 @@
   <script src="js/tradePlanManager.js"></script>
   <script src="js/chartEngine.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/help.js"></script>
 </body>
 </html>

@@ -21,7 +21,8 @@ const MarketData = (function () {
     indices: () => getJSON("/api/indices"),
     history: (sym, range) => getJSON(`/api/stock/${enc(sym)}/history?range=${enc(range)}`),
     analysis: (sym) => getJSON(`/api/stock/${enc(sym)}/analysis`),
-    news: (sym) => getJSON(`/api/stock/${enc(sym)}/news`)
+    news: (sym) => getJSON(`/api/stock/${enc(sym)}/news`),
+    compare: (sym, range) => getJSON(`/api/stock/${enc(sym)}/compare?range=${enc(range)}`)
   };
 })();
 
