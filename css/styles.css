@@ -805,3 +805,80 @@ body.dark-theme {
 .help-tips strong { color: var(--text-main); }
 .help-tips[lang="ml"] { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; line-height: 1.75; }
 @media (max-width: 640px) { #helpBtn { padding: 0.35rem 0.55rem !important; } }
+
+/* ==========================================================================
+   Market News view (js/newsView.js)
+   ========================================================================== */
+body.news-open { overflow: hidden; }
+.news-view { position: fixed; inset: 0; z-index: 150; overflow-y: auto; background: var(--bg-dark);
+  background-image: radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 40%); }
+.news-view[hidden] { display: none; }
+.news-view-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: 0.85rem 1.5rem; background: rgba(11, 15, 25, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-light); }
+.news-view-title { font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; margin-right: auto; }
+.news-view-controls { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.news-ctl { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.news-ctl select { max-width: 280px; }
+.news-view-body { max-width: 1400px; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.news-muted { font-size: 0.78rem; color: var(--text-muted); }
+.news-ai-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.news-ai-head .card-title { margin-bottom: 0.25rem; }
+#newsAiOut:not(:empty) { margin-top: 1rem; }
+.news-ai-card .ai-text p strong { color: var(--text-main); }
+.news-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1.25rem; align-items: start; }
+.news-market-card { position: sticky; top: 4.6rem; max-height: calc(100vh - 6rem); display: flex; flex-direction: column; }
+.news-market-card .card-header { flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+.news-market-card .news-list { overflow-y: auto; min-height: 0; }
+.news-region-tabs { display: flex; background: rgba(0, 0, 0, 0.3); padding: 3px; border-radius: var(--radius-sm); gap: 4px; }
+.news-region-tabs .tab-btn { padding: 0.35rem 0.7rem; white-space: nowrap; }
+.news-hl-list { list-style: none; display: flex; flex-direction: column; }
+.news-hl { padding: 0.65rem 0; border-bottom: 1px solid var(--border-light); min-width: 0; }
+.news-hl:last-child { border-bottom: none; }
+.news-hl a, .news-hl > span { color: var(--text-main); text-decoration: none; font-size: 0.86rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.news-hl a:hover { color: #a5b4fc; text-decoration: underline; }
+.news-hl-meta { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.2rem; }
+.news-hl-sum { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-hl-list.compact .news-hl { padding: 0.5rem 0; }
+.news-hl-list.compact .news-hl-sum { display: none; }
+.news-shares-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.news-shares { display: flex; flex-direction: column; gap: 1rem; }
+.news-share { padding: 1.1rem 1.2rem; }
+.news-share-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem 1rem; flex-wrap: wrap; }
+.news-share-name { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; min-width: 0; }
+.news-share-name strong { font-family: 'Outfit', sans-serif; font-size: 1.05rem; }
+.news-sym { font-size: 0.72rem; font-weight: 700; color: #a5b4fc; background: rgba(99, 102, 241, 0.12); border-radius: 6px; padding: 0.1rem 0.45rem; }
+.news-share-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+.news-score { display: inline-block; margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 20px; padding: 0.15rem 0.6rem; }
+.news-share-sub { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-dim); margin: 0.9rem 0 0.3rem; }
+.news-sc-wrap { overflow-x: auto; }
+.news-sc { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.news-sc th { text-align: right; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--border-light); }
+.news-sc td { text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+.news-sc th:first-child, .news-sc td:first-child { text-align: left; color: var(--text-muted); }
+.news-sc tr:last-child td { border-bottom: none; }
+.news-sc-pct { display: block; font-size: 0.68rem; }
+.news-sc-note { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.4rem; line-height: 1.4; }
+.news-sources { font-size: 0.75rem; color: var(--text-dim); line-height: 1.5; border-top: 1px solid var(--border-light); padding-top: 0.9rem; }
+.news-sources details { margin-top: 0.4rem; }
+.news-sources summary { cursor: pointer; color: var(--text-muted); }
+.news-sources ul { padding-left: 1.2rem; margin-top: 0.3rem; }
+
+@media (max-width: 900px) {
+  .news-grid { grid-template-columns: minmax(0, 1fr); }
+  .news-market-card { position: static; max-height: none; }
+  .news-market-card .news-list { max-height: 60vh; }
+}
+@media (max-width: 640px) {
+  .header-actions { flex-wrap: wrap; gap: 0.5rem; }
+  #newsBtn { padding: 0.35rem 0.55rem !important; }
+  .news-view-bar { padding: 0.7rem 1rem; gap: 0.6rem; }
+  .news-view-title { font-size: 1.1rem; }
+  .news-view-controls { width: 100%; }
+  .news-ctl { flex: 1; min-width: 0; }
+  .news-ctl select { max-width: none; width: 100%; min-width: 0; }
+  .news-view-body { padding: 1rem; gap: 1rem; }
+  .news-ai-head .btn { width: 100%; justify-content: center; }
+  .news-share { padding: 0.9rem; }
+  .news-sc { font-size: 0.74rem; }
+  .news-sc th, .news-sc td { padding: 0.35rem 0.3rem; }
+}

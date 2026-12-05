@@ -15,6 +15,7 @@
         "The <strong>30-day likely range</strong> is based on how much the price moved in the past. It is not a forecast.",
         "In <strong>My Trade Plan</strong>, enter the price you bought at, your target sell price, your next buy price and a stop-loss, then click <strong>Save Plan</strong>. Badges in your watchlist show when a target is reached.",
         "<strong>Trader tools</strong> help you decide how many shares to buy, plan buying more at a lower price, and estimate charges and tax.",
+        "<strong>📰 Market News</strong> (top bar) shows market headlines and news for every share in any of your watchlists, with Bear / Base / Bull ranges for 2 weeks to 1 year. These ranges come from past price swings — they are not predictions.",
         "Prices may be delayed and refresh every minute. Always check the price with your broker before you trade.",
         "This app explains past data. It is <strong>not investment advice</strong>."
       ]
@@ -29,6 +30,7 @@
         "<strong>30 ദിവസത്തെ സാധ്യതയുള്ള വില പരിധി</strong>, മുൻപ് വില എത്രത്തോളം മാറി എന്നതിനെ അടിസ്ഥാനമാക്കിയുള്ളതാണ്. ഇതൊരു പ്രവചനമല്ല.",
         "<strong>My Trade Plan</strong>-ൽ നിങ്ങൾ വാങ്ങിയ വില, വിൽക്കാനുള്ള ലക്ഷ്യവില, അടുത്തതായി വാങ്ങാനുള്ള വില, സ്റ്റോപ്പ്-ലോസ് എന്നിവ നൽകി <strong>Save Plan</strong> ക്ലിക്ക് ചെയ്യുക. ലക്ഷ്യവിലയിൽ എത്തുമ്പോൾ വാച്ച്‌ലിസ്റ്റിലെ ബാഡ്ജുകൾ അത് കാണിക്കും.",
         "എത്ര ഷെയറുകൾ വാങ്ങണം എന്ന് തീരുമാനിക്കാനും, കുറഞ്ഞ വിലയ്ക്ക് കൂടുതൽ വാങ്ങുന്നത് പ്ലാൻ ചെയ്യാനും, ചാർജുകളും നികുതിയും കണക്കാക്കാനും <strong>Trader tools</strong> സഹായിക്കും.",
+        "<strong>📰 Market News</strong> (മുകളിലെ ബാർ) വിപണി വാർത്തകളും, നിങ്ങളുടെ ഏത് വാച്ച്‌ലിസ്റ്റിലെയും ഓരോ ഷെയറിന്റെ വാർത്തകളും, 2 ആഴ്ച മുതൽ 1 വർഷം വരെയുള്ള Bear / Base / Bull വില പരിധികളും കാണിക്കും. ഈ പരിധികൾ മുൻകാല വിലമാറ്റങ്ങളിൽ നിന്നുള്ളതാണ് — പ്രവചനങ്ങളല്ല.",
         "വിലകൾ അൽപ്പം വൈകിയേക്കാം; ഓരോ മിനിറ്റിലും പുതുക്കും. ട്രേഡ് ചെയ്യുന്നതിന് മുമ്പ് എപ്പോഴും നിങ്ങളുടെ ബ്രോക്കറിൽ വില പരിശോധിക്കുക.",
         "ഈ ആപ്പ് മുൻകാല ഡാറ്റ വിശദീകരിക്കുന്നു. ഇത് <strong>നിക്ഷേപ ഉപദേശമല്ല</strong>."
       ]

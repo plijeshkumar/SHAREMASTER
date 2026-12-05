@@ -842,6 +842,192 @@ def ai_explain_stock(symbol):
     return ok({**result, 'asOf': analysis.get('asOf'), 'includesPlan': plan is not None,
                'disclaimer': 'AI explanation of past data, not investment advice.'})
 
+# -------------------------------------------------------------------
+# Market News: public RSS headlines + per-watchlist share news and
+# volatility-based scenario ranges (+ optional Claude outlook).
+# Watchlists are read from the DB on every request, so any watchlist or
+# share the user adds later is included automatically.
+# -------------------------------------------------------------------
+import news_feeds
+from analytics import TRADING_DAYS
+
+TTL_RSS = 12 * 60
+MAX_NEWS_SYMBOLS = 30
+_rss_lock = threading.Lock()
+
+SCENARIO_HORIZONS = [('2W', '2 weeks', 10), ('1M', '1 month', 21), ('3M', '3 months', 63),
+                     ('6M', '6 months', 126), ('1Y', '1 year', 252)]
+SCENARIO_BASIS = ('Historical volatility, not a forecast: bear/bull are the ±1σ (about 68%) lognormal '
+                  'bounds from the last year\'s daily moves, scaled by √(days/252). No drift assumed, '
+                  'so the base case is today\'s price.')
+
+
+def rss_snapshot():
+    """All feeds, deduped and newest first. The lock stops parallel requests fetching twice."""
+    with _rss_lock:
+        return cached(('rss', 'all'), TTL_RSS, news_feeds.fetch_all)
+
+
+def build_scenarios(analysis):
+    """Bear/base/bull per horizon from the analysis' own price and annual volatility,
+    using the same lognormal probability_range() as the 30-day likely range."""
+    price = (analysis or {}).get('price')
+    vol_pct = ((analysis or {}).get('indicators') or {}).get('volatilityAnnualPct')
+    out = {'basis': SCENARIO_BASIS, 'volatilityAnnualPct': vol_pct, 'price': price, 'horizons': []}
+    if not price or vol_pct is None:
+        return out
+    daily_vol = vol_pct / 100.0 / math.sqrt(TRADING_DAYS)
+    for key, label, days in SCENARIO_HORIZONS:
+        rng = probability_range(price, daily_vol, days)
+        bear, bull = rng.get('low68'), rng.get('high68')
+        out['horizons'].append({
+            'key': key, 'label': label, 'tradingDays': days,
+            'bear': bear, 'base': num(price), 'bull': bull,
+            'bearPct': num((bear / price - 1) * 100) if bear else None,
+            'bullPct': num((bull / price - 1) * 100) if bull else None,
+        })
+    return out
+
+
+def _yahoo_headlines(symbol):
+    raw = cached(('news', symbol), TTL_NEWS, lambda: build_news(symbol) or None) or []
+    out = []
+    for n in raw:
+        link = news_feeds.safe_link(n.get('link'))
+        if not link or not n.get('title'):
+            continue
+        out.append({'title': news_feeds.plain_text(n['title'], 300), 'link': link,
+                    'source': n.get('publisher') or 'Yahoo Finance', 'publishedAt': n.get('publishedAt'),
+                    'summary': '', 'via': 'yahoo'})
+    return out
+
+
+def build_share_news(symbol, rss_items):
+    info = _safe(get_info, symbol) or {}
+    name = info.get('longName') or info.get('shortName') or symbol
+    try:
+        analysis = cached(('analysis', symbol), TTL_ANALYSIS, lambda: build_analysis(symbol))
+    except Exception as e:
+        print(f"news analysis error {symbol}: {e}", flush=True)
+        analysis = None
+    keywords = news_feeds.company_keywords(symbol, info.get('longName') or info.get('shortName') or '')
+    rss = [dict(it, via='rss') for it in news_feeds.match_items(rss_items, keywords, limit=12)]
+    headlines = news_feeds.dedupe_sort((_safe(_yahoo_headlines, symbol) or []) + rss)[:10]
+    return {
+        'symbol': symbol,
+        'name': name,
+        'currency': info.get('currency') or (((analysis or {}).get('fundamentals') or {}).get('currency')),
+        'region': region_for(symbol),
+        'price': (analysis or {}).get('price'),
+        'asOf': (analysis or {}).get('asOf'),
+        'keywords': keywords,
+        'headlines': headlines,
+        'scenarios': build_scenarios(analysis),
+        'score': {k: ((analysis or {}).get('score') or {}).get(k) for k in ('value', 'label')} if analysis else None,
+        'analysisAvailable': analysis is not None,
+        '_analysis': analysis,     # stripped before returning to the client
+    }
+
+
+def _user_watchlist_symbols(watchlist_id):
+    """-> (watchlist, symbols, truncated) for the logged-in user, or (None, None, None)."""
+    wl = Watchlist.query.filter_by(id=watchlist_id, user_id=session['user_id']).first()
+    if not wl:
+        return None, None, None
+    symbols = []
+    for s in wl.get_symbols() or []:
+        cs = clean_symbol(s if isinstance(s, str) else '')
+        if cs and cs not in symbols:
+            symbols.append(cs)
+    return wl, symbols[:MAX_NEWS_SYMBOLS], len(symbols) > MAX_NEWS_SYMBOLS
+
+
+def build_watchlist_news(symbols):
+    rss = _safe(rss_snapshot) or {'items': [], 'feeds': []}
+    if not symbols:
+        return [], rss
+    with ThreadPoolExecutor(max_workers=min(8, len(symbols))) as pool:
+        shares = list(pool.map(lambda s: _safe(build_share_news, s, rss['items']), symbols))
+    return [sh or {'symbol': sym, 'name': sym, 'headlines': [], 'scenarios': {'basis': SCENARIO_BASIS, 'horizons': []},
+                   'analysisAvailable': False, '_analysis': None}
+            for sym, sh in zip(symbols, shares)], rss
+
+
+def _feed_summary(rss):
+    feeds = rss.get('feeds') or []
+    return {'ok': sum(1 for f in feeds if f.get('ok')), 'total': len(feeds),
+            'fetchedAt': rss.get('fetchedAt'), 'feeds': feeds}
+
+
+def _market_headlines(items, region, limit):
+    if region in ('India', 'Global'):
+        return [i for i in items if i.get('region') == region][:limit]
+    # "All": interleave so neither region crowds the other out.
+    india = [i for i in items if i.get('region') == 'India']
+    world = [i for i in items if i.get('region') == 'Global']
+    merged = news_feeds.dedupe_sort(india[:(limit + 1) // 2] + world[:limit // 2])
+    return merged[:limit]
+
+
+@app.route('/api/news/market', methods=['GET'])
+@login_required
+def get_market_news():
+    region = (request.args.get('region') or 'All').strip().title()
+    if region not in ('All', 'India', 'Global'):
+        return fail('region must be All, India or Global', 400)
+    try:
+        limit = max(1, min(int(request.args.get('limit') or 60), 200))
+    except ValueError:
+        return fail('limit must be a number', 400)
+    rss = _safe(rss_snapshot)
+    if not rss:
+        return fail('News feeds are unavailable right now', 502)
+    return ok({'region': region, 'headlines': _market_headlines(rss['items'], region, limit),
+               'sources': _feed_summary(rss)})
+
+
+@app.route('/api/news/watchlist/<watchlist_id>', methods=['GET'])
+@login_required
+def get_watchlist_news(watchlist_id):
+    wl, symbols, truncated = _user_watchlist_symbols(watchlist_id)
+    if wl is None:
+        return fail('Watchlist not found', 404)
+    shares, rss = build_watchlist_news(symbols)
+    for sh in shares:
+        sh.pop('_analysis', None)
+    return ok({'watchlist': {'id': wl.id, 'name': wl.name}, 'symbols': symbols, 'truncated': truncated,
+               'maxSymbols': MAX_NEWS_SYMBOLS, 'shares': shares, 'scenarioBasis': SCENARIO_BASIS,
+               'sources': {k: v for k, v in _feed_summary(rss).items() if k != 'feeds'}})
+
+
+@app.route('/api/news/watchlist/<watchlist_id>/outlook', methods=['POST'])
+@login_required
+def ai_watchlist_outlook(watchlist_id):
+    wl, symbols, truncated = _user_watchlist_symbols(watchlist_id)
+    if wl is None:
+        return fail('Watchlist not found', 404)
+    if not ai_explain.is_configured():
+        return jsonify({'success': False, 'code': 'not_configured',
+                        'message': 'AI outlook is not set up. Add ANTHROPIC_API_KEY to the server environment.'}), 503
+
+    def generate():
+        shares, rss = build_watchlist_news(symbols)
+        market = _market_headlines(rss.get('items') or [], 'India', 15) + \
+                 _market_headlines(rss.get('items') or [], 'Global', 15)
+        return ai_explain.market_outlook(wl.name, market, shares)
+
+    key = ('ai-outlook', session['user_id'], wl.id, tuple(sorted(symbols)))
+    try:
+        result = cached(key, TTL_AI, generate)
+    except ai_explain.NotConfigured:
+        return jsonify({'success': False, 'code': 'not_configured', 'message': 'AI outlook is not set up.'}), 503
+    except Exception as e:
+        print(f"ai-outlook error {watchlist_id}: {e}", flush=True)
+        return fail('The AI outlook could not be generated right now. Please try again later.', 502)
+    return ok({**result, 'watchlist': {'id': wl.id, 'name': wl.name}, 'symbols': symbols, 'truncated': truncated,
+               'disclaimer': 'AI summary of news and historical-volatility ranges, not investment advice.'})
+
+
 @app.route('/api/log_error', methods=['POST'])
 def log_error():
     data = request.json

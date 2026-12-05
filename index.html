@@ -109,6 +109,9 @@
         <div class="market-status-pill unknown" id="marketStatusPill" title="">
           <span class="status-dot"></span> <span id="marketStatusText">Market hours…</span>
         </div>
+        <button class="btn btn-outline" id="newsBtn" type="button" title="Market news, conditions and scenario ranges for your watchlists" style="font-size: 0.75rem; padding: 0.4rem 0.8rem;">
+          📰 Market News
+        </button>
         <button class="btn btn-outline" id="helpBtn" type="button" title="Quick tips and the full user guide" style="font-size: 0.75rem; padding: 0.4rem 0.8rem;">
           📘 User Guide
         </button>
@@ -616,6 +619,54 @@
 
     </div>
 
+    <!-- View: Market News (full-screen panel; filled by js/newsView.js) -->
+    <section class="news-view" id="newsView" role="dialog" aria-modal="true" aria-labelledby="newsViewTitle" hidden>
+      <div class="news-view-bar">
+        <button class="btn btn-outline" id="newsBackBtn" type="button">← Back</button>
+        <h1 id="newsViewTitle" class="news-view-title">📰 Market News</h1>
+        <div class="news-view-controls">
+          <label class="news-ctl">
+            <span>Watchlist</span>
+            <select id="newsWatchlistSelect" class="active-watchlist-select"></select>
+          </label>
+          <button class="btn btn-outline" id="newsRefreshBtn" type="button" title="Reload news">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="news-view-body">
+        <div class="card news-ai-card">
+          <div class="news-ai-head">
+            <div>
+              <div class="card-title">🤖 AI market outlook</div>
+              <div class="news-muted">Claude summarises today's headlines and each share's historical-volatility ranges. Scenario ranges, not predictions or advice.</div>
+            </div>
+            <button class="btn btn-primary" id="newsAiBtn" type="button">🤖 AI market outlook</button>
+          </div>
+          <div id="newsAiOut"></div>
+        </div>
+        <div class="news-grid">
+          <div class="card news-market-card">
+            <div class="card-header">
+              <div class="card-title">🌍 Market headlines</div>
+              <div class="news-region-tabs" id="newsRegionTabs" role="tablist">
+                <button class="tab-btn active" type="button" data-region="All">All</button>
+                <button class="tab-btn" type="button" data-region="India">🇮🇳 India</button>
+                <button class="tab-btn" type="button" data-region="Global">🌐 Global</button>
+              </div>
+            </div>
+            <div id="newsMarketList" class="news-list"></div>
+          </div>
+          <div class="news-shares-col">
+            <div class="news-shares-head">
+              <h2 class="card-title" id="newsSharesTitle">Your shares</h2>
+              <div class="news-muted" id="newsSharesNote"></div>
+            </div>
+            <div id="newsShares" class="news-shares"></div>
+          </div>
+        </div>
+        <div class="news-sources" id="newsSources"></div>
+      </div>
+    </section>
+
     <!-- Modal 1: Create New Watchlist -->
     <div class="modal-overlay" id="createWatchlistModalOverlay">
       <div class="modal-card modal-card-sm">
@@ -772,5 +823,6 @@
   <script src="js/chartEngine.js"></script>
   <script src="js/app.js"></script>
   <script src="js/help.js"></script>
+  <script src="js/newsView.js"></script>
 </body>
 </html>
