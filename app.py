@@ -5,7 +5,7 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -16,7 +16,7 @@ from flask_session import Session
 import yfinance as yf
 import uuid
 
-from models import db, User, Watchlist, TradePlan
+from models import db, User, Watchlist, TradePlan, TradeEntry
 from analytics import (
     sanitize, num, series_to_list, sma, compute_indicators, build_signals, build_score,
     probability_range, backtest_sma50, performance,
@@ -255,6 +255,70 @@ def delete_tradeplan(symbol):
         db.session.delete(plan)
         db.session.commit()
     return jsonify({'success': True})
+
+# -------------------------------------------------------------------
+# Trade History API (past purchases and sales, one entry at a time)
+# -------------------------------------------------------------------
+MAX_TRADES_PER_SYMBOL = 500
+
+def _trade_entries(user_id, symbol):
+    return (TradeEntry.query.filter_by(user_id=user_id, symbol=symbol)
+            .order_by(TradeEntry.trade_date.asc(), TradeEntry.id.asc()).all())
+
+@app.route('/api/trades/<symbol>', methods=['GET'])
+@login_required
+def get_trades(symbol):
+    symbol = symbol.strip().upper()
+    return jsonify({'success': True, 'trades': [t.to_dict() for t in _trade_entries(session['user_id'], symbol)]})
+
+@app.route('/api/trades/<symbol>', methods=['POST'])
+@login_required
+def add_trade(symbol):
+    user_id = session['user_id']
+    symbol = symbol.strip().upper()
+    if not re.fullmatch(r'[A-Z0-9.\-&^=]{1,32}', symbol):
+        return jsonify({'success': False, 'message': 'Invalid symbol'}), 400
+    data = request.json or {}
+    side = str(data.get('side') or '').strip().lower()
+    if side not in ('buy', 'sell'):
+        return jsonify({'success': False, 'message': 'Choose Buy or Sell'}), 400
+    try:
+        trade_date = date.fromisoformat(str(data.get('date') or ''))
+    except ValueError:
+        return jsonify({'success': False, 'message': 'Enter a valid date'}), 400
+    # Allow one day of slack so "today" in any timezone is accepted.
+    if trade_date > datetime.now(timezone.utc).date() + timedelta(days=1):
+        return jsonify({'success': False, 'message': 'The date cannot be in the future'}), 400
+    if trade_date.year < 1980:
+        return jsonify({'success': False, 'message': 'Enter a valid date'}), 400
+    try:
+        price = _parse_price(data.get('price'))
+        quantity = _parse_price(data.get('quantity'))
+    except ValueError as e:
+        return jsonify({'success': False, 'message': str(e)}), 400
+    if not price or not quantity:
+        return jsonify({'success': False, 'message': 'Price and quantity must be greater than zero'}), 400
+    if TradeEntry.query.filter_by(user_id=user_id, symbol=symbol).count() >= MAX_TRADES_PER_SYMBOL:
+        return jsonify({'success': False, 'message': f'Limit of {MAX_TRADES_PER_SYMBOL} entries per share reached'}), 400
+
+    entry = TradeEntry(user_id=user_id, symbol=symbol, side=side, trade_date=trade_date,
+                       price=price, quantity=quantity, notes=(data.get('notes') or '').strip()[:300])
+    db.session.add(entry)
+    db.session.commit()
+    return jsonify({'success': True, 'trade': entry.to_dict(),
+                    'trades': [t.to_dict() for t in _trade_entries(user_id, symbol)]})
+
+@app.route('/api/trades/<symbol>/<int:trade_id>', methods=['DELETE'])
+@login_required
+def delete_trade(symbol, trade_id):
+    user_id = session['user_id']
+    symbol = symbol.strip().upper()
+    entry = TradeEntry.query.filter_by(id=trade_id, user_id=user_id, symbol=symbol).first()
+    if not entry:
+        return jsonify({'success': False, 'message': 'Entry not found'}), 404
+    db.session.delete(entry)
+    db.session.commit()
+    return jsonify({'success': True, 'trades': [t.to_dict() for t in _trade_entries(user_id, symbol)]})
 
 # -------------------------------------------------------------------
 # Market data helpers: small in-memory TTL cache around yfinance

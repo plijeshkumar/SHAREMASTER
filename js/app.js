@@ -1696,6 +1696,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateChargesFieldVisibility();
     renderTradePlanSummary();
     updateAiPlanToggle();
+    if (typeof TradeHistory !== "undefined") TradeHistory.show(currentStock.symbol, { currency: c, price: livePrice() });
   }
 
   const TP_ZONES = {
@@ -1715,6 +1716,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const cls = Fmt.signCls;
     const ev = TradePlanManager.evaluate(plan, price);
     const hasPlan = TradePlanManager.hasTargets(plan);
+    if (typeof TradeHistory !== "undefined") TradeHistory.setPrice(price);
 
     const zone = ev && ev.zone ? TP_ZONES[ev.zone] : null;
     tpZonePill.textContent = zone ? zone.text : (hasPlan ? (price == null ? "Waiting for live price" : "Purchase recorded") : "No targets set");

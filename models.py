@@ -74,3 +74,28 @@ class TradePlan(db.Model):
             'notes': self.notes or '',
             'updatedAt': self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+class TradeEntry(db.Model):
+    """One past purchase or sale of a share, entered by the user (trade history)."""
+    __tablename__ = 'trade_entries'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    symbol = db.Column(db.String(32), nullable=False, index=True)
+    side = db.Column(db.String(4), nullable=False)        # 'buy' or 'sell'
+    trade_date = db.Column(db.Date, nullable=False)
+    price = db.Column(db.Float, nullable=False)           # Price per share
+    quantity = db.Column(db.Float, nullable=False)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'symbol': self.symbol,
+            'side': self.side,
+            'date': self.trade_date.isoformat(),
+            'price': self.price,
+            'quantity': self.quantity,
+            'notes': self.notes or '',
+        }

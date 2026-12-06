@@ -290,6 +290,45 @@
             <button class="btn btn-primary" id="tpSaveBtn">Save Plan</button>
           </div>
 
+          <!-- Trade history: past purchases and sales, added one by one (js/tradeHistory.js) -->
+          <div class="th-box" id="tradeHistory">
+            <div class="th-head">
+              <span class="th-title">📒 Trade History <span class="th-symbol" id="thSymbol"></span></span>
+              <span class="th-sub">Add each past purchase and sale with its date. Saved as soon as you press Add.</span>
+            </div>
+            <div class="th-form">
+              <div class="tp-field">
+                <label for="thSide">Type</label>
+                <select id="thSide" class="custom-select">
+                  <option value="buy">Buy (purchase)</option>
+                  <option value="sell">Sell</option>
+                </select>
+              </div>
+              <div class="tp-field">
+                <label for="thDate">Date</label>
+                <input type="date" id="thDate" class="custom-input">
+              </div>
+              <div class="tp-field">
+                <label for="thPrice">Price per share <span class="tp-cur"></span></label>
+                <input type="number" step="any" min="0" id="thPrice" class="custom-input" placeholder="e.g. 5200">
+              </div>
+              <div class="tp-field">
+                <label for="thQty">Quantity</label>
+                <input type="number" step="any" min="0" id="thQty" class="custom-input" placeholder="e.g. 10">
+              </div>
+              <div class="tp-field th-note-field">
+                <label for="thNote">Note (optional)</label>
+                <input type="text" id="thNote" class="custom-input" maxlength="300" placeholder="e.g. Bought after results">
+              </div>
+              <div class="tp-field th-add-field">
+                <button type="button" class="btn btn-primary" id="thAddBtn">+ Add</button>
+              </div>
+            </div>
+            <div class="th-msg" id="thMsg" role="status" aria-live="polite"></div>
+            <div id="thSummary"></div>
+            <div class="th-table-wrap" id="thTableWrap"></div>
+          </div>
+
           <!-- Advanced trader tools (collapsed by default) -->
           <details class="tp-tools" id="tpTools">
             <summary>
@@ -820,6 +859,7 @@
   <script src="js/tradeTools.js"></script>
   <script src="js/watchlistManager.js"></script>
   <script src="js/tradePlanManager.js"></script>
+  <script src="js/tradeHistory.js"></script>
   <script src="js/chartEngine.js"></script>
   <script src="js/app.js"></script>
   <script src="js/help.js"></script>
